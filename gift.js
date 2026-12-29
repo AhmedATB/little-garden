@@ -77,10 +77,15 @@ function later(fn,ms){delays.push(setTimeout(fn,reduce?Math.min(70,ms):ms))}
 function leave(){
  version++;busy=false;main.inert=false;stopMic();delays.forEach(clearTimeout);delays=[];cancelAnimationFrame(gardenFrame)
  leaveCelebration();travel.stop()
+ // Direct back navigation and animated transitions share the same cleanup.
+ // Finish the outgoing scene's compositor/filled animations before replacing it.
+ // Do not cancel the separate curtain or backdrop transitions.
+ if(typeof main.getAnimations==='function')main.getAnimations({subtree:true}).forEach(a=>a.cancel())
+ main.style.removeProperty('transform');main.style.removeProperty('opacity')
  $('#floating').replaceChildren()
 }
 function page(name,html,prev){
- leave();document.body.dataset.screen=name;travel.screen(name);main.innerHTML=html;main.scrollTop=0;
+ leave();main.replaceChildren();document.body.dataset.screen=name;travel.screen(name);main.innerHTML=html;main.scrollTop=0;main.scrollLeft=0;
  back.hidden=!prev;back.onclick=prev||null
  post.hidden=!prevSet||!['eve','home'].includes(name)
  post.onclick=()=>{picked=prevSet.slice();growing=picked.map(()=>0);if(!muted)setSound(true);change(()=>inbox(true))}

@@ -516,3 +516,43 @@ body[data-screen=grove] #horizon{opacity:1;scale:1;background-image:linear-gradi
  .mailStack{gap:10px}
  .packet{width:min(calc(var(--phone-w,100vw)*.69),100%)}
 }
+
+/* Mailbox envelopes need a definite sizing container, not a shrink-to-fit stack.
+   All the envelope artwork is absolutely positioned: it contributes no intrinsic
+   width or height, so a percentage-sized flex item in an auto-width stack can
+   collapse to a strip of overlaid labels on some mobile WebViews. */
+body[data-screen=inbox] .mailStack{
+ width:100%;max-width:100%;min-width:0;flex:0 0 auto;
+ align-items:center;justify-content:center;isolation:isolate
+}
+body[data-screen=inbox] .packet{
+ flex:0 0 auto;max-width:94%;min-width:0;min-height:76px;height:auto;
+ isolation:isolate;overflow:hidden
+}
+body[data-screen=inbox] .packet:before{z-index:0}
+body[data-screen=inbox] .packet .lip{z-index:1}
+body[data-screen=inbox] .packet .wax{z-index:2}
+body[data-screen=inbox] .packet .tag{
+ z-index:3;left:7%;right:7%;max-width:86%;bottom:8%;
+ text-align:center;white-space:normal;overflow-wrap:break-word;
+}
+@media (orientation:portrait) and (max-width:600px), (orientation:portrait) and (max-width:1100px) and (any-pointer:coarse){
+ body[data-screen=inbox] .mailStack{flex-direction:column;gap:max(14px,calc(var(--phone-w)*.038))}
+ body[data-screen=inbox] .packet{
+  width:min(calc(var(--phone-w)*.73),94%);
+  /* Explicit minimum height also protects aspect-ratio on older WebViews. */
+  min-height:max(100px,calc(var(--phone-w)*.365));aspect-ratio:1.9
+ }
+ body[data-screen=inbox] .packet.p0{translate:calc(var(--phone-w)*-.035) 0}
+ body[data-screen=inbox] .packet.p1{translate:calc(var(--phone-w)*.04) 0}
+ body[data-screen=inbox] .packet.p2{translate:calc(var(--phone-w)*-.03) 0}
+ body[data-screen=inbox] .packet .tag{bottom:7%;font-size:var(--phone-body);line-height:1.32}
+ body[data-screen=inbox] .packet .wax{top:43%}
+ body[data-screen=inbox] .packet:hover,body[data-screen=inbox] .packet:focus-visible,body[data-screen=inbox] .packet.opened{
+  transform:translateY(-3px) rotate(0) scale(1.025)
+ }
+}
+@media (orientation:portrait) and (max-height:660px) and (max-width:600px), (orientation:portrait) and (max-height:660px) and (max-width:1100px) and (any-pointer:coarse){
+ body[data-screen=inbox] .mailStack{gap:max(12px,calc(var(--phone-w)*.032))}
+ body[data-screen=inbox] .packet{width:min(calc(var(--phone-w)*.69),94%);min-height:max(100px,calc(var(--phone-w)*.35))}
+}
