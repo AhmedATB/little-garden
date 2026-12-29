@@ -241,3 +241,72 @@ body[data-screen=printRide] .cardImg{width:auto;max-width:90vw;object-fit:contai
 @media(prefers-reduced-motion:reduce){#heartBloom .railFlower{transition:none}}
 
 #scenery canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+
+/* Portrait phone controls: enlarge real touch targets without changing scene timing. */
+@media (orientation:portrait) and (max-width:600px), (orientation:portrait) and (max-width:1100px) and (any-pointer:coarse){
+ #sound,#back,#post{width:var(--phone-tap);height:var(--phone-tap);min-width:var(--phone-tap);min-height:var(--phone-tap);top:var(--top)}
+ #sound .bars{height:max(24px,calc(var(--phone-w)*.063));gap:max(3px,calc(var(--phone-w)*.008))}
+ #sound .bars i{width:max(2px,calc(var(--phone-w)*.0055));height:max(6px,calc(var(--phone-w)*.016))}
+ #sound .bars i:nth-child(2){height:max(13px,calc(var(--phone-w)*.034))}
+ #sound .bars i:nth-child(3){height:max(20px,calc(var(--phone-w)*.052))}
+ #sound .bars i:nth-child(4){height:max(11px,calc(var(--phone-w)*.029))}
+ #sound .bars:after{width:max(26px,calc(var(--phone-w)*.068));height:max(1.5px,calc(var(--phone-w)*.004))}
+ #back,#post{font-size:var(--phone-body)}
+ #back svg,#post svg{width:1.35em;height:1.35em}
+ body[data-screen=home] #post{right:calc(var(--edge) + var(--phone-tap) + var(--phone-gap))}
+ .railScene,.platform,.caseFile,.postRide{
+  padding:calc(var(--top) + var(--phone-tap) + 4px) var(--phone-side) var(--bottom);
+  gap:var(--phone-gap);width:100%;max-width:100%;min-width:0;
+ }
+ .railHead,.railFoot,.casePanel,.boarding,.platform .railHead,.platform .boarding,.caseFile .railHead,.caseFile .casePanel{width:min(100%,calc(var(--phone-w)*.92));max-width:100%}
+ .railHead h2,.platform .railHead h2{font-size:var(--phone-title);line-height:1.36}
+ .railHead p,.railFoot p,.casePanel p,.evidenceInfo p,body:is([data-screen=trial],[data-screen=verdict]) .casePanel p,.printPage>p{
+  font-size:var(--phone-copy);line-height:1.43;max-width:100%
+ }
+ .railFoot h3,body[data-screen=bridge] .railFoot h3{font-size:max(29px,calc(var(--phone-w)*.076));line-height:1.35}
+ .railFoot small,.boarding p,.storyDate,.souvenirNote .storyDate{font-size:var(--phone-meta)!important;line-height:1.45}
+ .railFoot .cta,.railScene .cta,.railScene .ghost,.casePanel .cta,.casePanel .secondary,#gardenMap,#rideButtons .secondary,#rideButtons button.cta,#rideAgain .ghost{
+  font-size:var(--phone-label);min-height:var(--phone-tap);min-width:0;max-width:100%;
+  padding:calc(var(--phone-tap)*.17) max(14px,calc(var(--phone-w)*.035)) calc(var(--phone-tap)*.14);
+  white-space:normal;line-height:1.35
+ }
+ .platform{align-items:center;justify-content:space-between;background:none;min-height:100%}
+ .boarding{margin-bottom:0}
+ .trainPass{height:max(120px,min(calc(var(--phone-h)*.18),calc(var(--phone-w)*.37)));font-size:var(--phone-label)}
+ .passMain{font-size:var(--phone-label);padding-inline:max(9px,calc(var(--phone-w)*.024))}
+ .passTitle{font-size:max(34px,calc(var(--phone-w)*.09));line-height:1.2}
+ .passStub{font-size:var(--phone-meta)}
+ .passStub b{font-size:max(25px,calc(var(--phone-w)*.069))}
+ .caseFile{height:auto;min-height:max(100%,calc(var(--phone-w)*1.32));align-items:center;justify-content:space-between}
+ .caseArt{left:50%;mask-image:none}
+ .casePanel{gap:var(--phone-gap)}
+ .caseActions{min-height:var(--phone-tap);max-width:100%;flex-wrap:wrap;gap:var(--phone-gap)}
+ .clue{width:max(50px,calc(var(--phone-w)*.134));height:max(50px,calc(var(--phone-w)*.134))}
+ .clue.found{scale:.92}
+ .clue svg{width:max(23px,calc(var(--phone-w)*.062));height:auto}
+ #knock{width:max(64px,calc(var(--phone-w)*.174));height:max(64px,calc(var(--phone-w)*.174))}
+ #knock svg{width:max(30px,calc(var(--phone-w)*.082));height:auto}
+ .petalDots{width:100%;gap:max(3px,calc(var(--phone-w)*.008))}
+ .petalDots button{width:var(--phone-tap);height:var(--phone-tap);flex:none}
+ .petalDots button svg{width:max(24px,calc(var(--phone-w)*.063));height:auto}
+ body[data-screen=bridge] .railScene{padding-top:calc(var(--top) + var(--phone-tap) + 3px);gap:var(--phone-gap)}
+ body[data-screen=bridge] .railFoot{gap:var(--phone-gap)}
+ body[data-screen=bridge] .railFoot p{font-size:var(--phone-copy);line-height:1.42}
+ .railCenter{min-height:max(42px,calc(var(--phone-w)*.12))}
+ #constellation{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:max(5px,calc(var(--phone-w)*.012))}
+ .orbitPick{min-height:max(64px,calc(var(--phone-w)*.17));font-size:var(--phone-label);padding:7px 4px;white-space:normal;line-height:1.25;overflow-wrap:break-word}
+ .souvenirNote{width:min(calc(var(--phone-w)*.90),100%);max-width:100%;padding:max(29px,calc(var(--phone-w)*.077)) max(19px,calc(var(--phone-w)*.066)) max(44px,calc(var(--phone-w)*.12))}
+ .souvenirNote h2{font-size:var(--phone-title);line-height:1.36}
+ .souvenirNote p{font-size:var(--phone-body);line-height:1.55}
+ .autograph{font-size:max(32px,calc(var(--phone-w)*.083))}
+ #rideButtons{gap:var(--phone-gap)}
+}
+@media (orientation:portrait) and (max-height:660px) and (max-width:600px), (orientation:portrait) and (max-height:660px) and (max-width:1100px) and (any-pointer:coarse){
+ body.onRails #main{touch-action:pan-y}
+ .railScene,.platform,.caseFile,.postRide{gap:8px}
+ body[data-screen=bridge] .railFoot{gap:6px}
+ .railCenter{min-height:38px}
+ .casePanel{gap:7px}
+ .postRide{gap:11px}
+ .caseFile{min-height:max(100%,500px)}
+}
