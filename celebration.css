@@ -1,0 +1,149 @@
+/* The clock and the closing flower frame the same night over the water. */
+#horizon{position:absolute;inset:0;background:linear-gradient(180deg,#00032118 23%,#01062300 51%,#03031c22 80%,#06062460),url(lake.webp) center 53%/cover}
+@media(max-aspect-ratio:1/1){#horizon{background-image:linear-gradient(180deg,#01062300 40%,#03031a27 83%,#06062444),url(nightprint.webp);background-position:center 78%}}
+body[data-screen=eve] #horizon{opacity:1;scale:1}
+body[data-screen=home] #post{right:calc(var(--edge) + 56px)}
+body[data-screen=eve] #air{pointer-events:none}
+body.midnight #air{mask-image:radial-gradient(ellipse min(51vw,425px) 21% at 50% 39%,#0003 56%,black 100%)}
+.midnightScene{position:relative;min-height:max(100%,490px);isolation:isolate;overflow:hidden}
+.face{width:min(50svh,70vw,540px);aspect-ratio:1;position:absolute;top:34.5%;left:50%;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;container-type:inline-size;isolation:isolate;animation:clockArrive 1.4s cubic-bezier(.24,.7,.23,1) both;transition:scale 1.35s,opacity .75s}
+@keyframes clockArrive{from{opacity:0;transform:translateY(18px) scale(.91)}}
+.face:before{content:'';inset:5%;position:absolute;border-radius:50%;z-index:-1;background:radial-gradient(ellipse,#1d2558a1 8%,#04093470 52%,#e79a5342 90%);box-shadow:0 0 72px #e8a8572e,inset 0 0 26px #fbca9140}
+.clockwork{display:block;width:100%;height:100%;position:absolute;inset:0;overflow:visible;stroke:none;filter:drop-shadow(0 0 4px #ffc65e7a)}
+.orbit{transform-origin:50% 50%;animation:passingTime 29s linear infinite;filter:drop-shadow(0 0 8px #ffec8c)}
+@keyframes passingTime{to{transform:rotate(360deg)}}
+.chronoArc{stroke-dashoffset:100;filter:drop-shadow(0 0 8px #fdb762)}
+.dialTitle{position:absolute;inset:23.5% 4% 29.5%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.7cqw}
+.dialTitle h1,.midnightWords em,#seconds,.lastGreeting h2,.answer strong{
+ color:#ffdfac;text-shadow:none;background:linear-gradient(152deg,#ffd697 8%,#fff3c3 51%,#edaf66 81%);
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 9px #fda85540)
+}
+.dialTitle h1{font-size:clamp(62px,13vh,153px);font-size:29cqw;line-height:1.16;padding:0 .12em .24em;margin:0}
+.dialTitle p{font:500 clamp(17px,6.1cqw,29px)/1.4 Type;color:#ffe5bd}
+.dialTitle p:before,.dialTitle p:after{content:'';display:inline-block;vertical-align:middle;width:4.5cqw;height:1px;background:#f0c284a6;margin:0 .5em}
+#invitation,.midnightWords{position:absolute;left:0;width:100%;display:flex;flex-direction:column;align-items:center}
+#invitation{top:64%;gap:clamp(17px,3svh,38px);animation:arrive .9s .32s both}
+#invitation p{font-size:clamp(23px,3.65svh,35px);color:#fff6df;line-height:1.45;text-shadow:0 2px 3px #020320,0 1px 12px #000,0 0 24px #000}
+#invitation .cta,#jump.cta{min-width:187px;background:linear-gradient(115deg,#f9c785,#ffedc3 39%,#ffebb9 63%,#efb775);box-shadow:0 0 0 3px #09093090,0 0 0 4px #ffe3a3cc,0 8px 36px #19042d63}
+.running .dialTitle,.running .dialMoon,.running .dialStar{opacity:0;transition:opacity .25s}
+.running .chronoArc{animation:threeSeconds 3s linear both}
+@keyframes threeSeconds{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#seconds{font:normal min(24vw,14svh)/1 Book;font-size:38cqw;position:relative;padding:.12em .15em .09em}
+.lit .face{opacity:0;scale:1.6;pointer-events:none}
+.midnightWords{top:37%;translate:0 -50%;gap:2.5svh;padding:0 5vw}
+.midnightWords p{color:#fff6df;animation:arrive 1.4s .77s both;font:clamp(23px,min(6.3vw,3.8svh),37px)/1.7 Book;text-shadow:0 2px 12px #03072a,0 0 15px #020324}
+.midnightWords p+p{animation-delay:2.48s;font-size:clamp(26px,min(7vw,4.75svh),48px)}
+.midnightWords em{font:1.35em Ink;display:inline-block;padding:0 .08em .1em}
+#jump{position:absolute;left:50%;translate:-50% 0;bottom:max(13.5%,var(--bottom));white-space:nowrap}
+#jump.ghost{color:white;background:#05082369;padding-inline:18px}
+#jump.cta{animation:appearBtn .75s 3.34s backwards}
+@keyframes appearBtn{from{opacity:0;visibility:hidden;transform:translateY(14px)}to{visibility:visible;opacity:1}}
+@media(max-aspect-ratio:1/1){
+ .face{width:min(87vw,45svh);top:36.7%}
+ #invitation{top:63%;gap:3.5svh}
+ #jump{bottom:18%}
+ .midnightWords{top:40%;padding:0 4.5vw}
+ .midnightWords p+p{font-size:min(7.1vw,4.7svh)}
+}
+@media (orientation:landscape) and (max-height:540px){
+ .midnightScene{min-height:max(100%,303px)}
+ .face{width:55svh;top:31%}
+ #invitation{top:62%;gap:3svh}
+ #invitation p{font-size:5.1svh}
+ .dialTitle p{font-size:clamp(13px,6cqw,18px)}
+ #jump{bottom:10%}
+ .midnightWords p,.midnightWords p+p{font-size:6svh}
+ #invitation .cta,#jump.cta{min-height:41px;font-size:16px;padding:7px 22px 5px;min-width:145px}
+}
+/* The legal joke is inside the letter, never a system-style alert. */
+.ruling button{min-width:126px}
+#object:disabled{opacity:.45}
+#object,#again{background:#0b1135df;color:#ffebd3}
+body[data-screen=appeal] #desk{opacity:1;scale:1}
+body[data-screen=appeal] #backdrop{filter:brightness(.46) blur(5px)}
+body[data-screen=appeal] #floating{z-index:3}
+.appealStage{position:absolute;inset:0}
+.flowerStorm{width:100%;height:100%;display:block;pointer-events:none}
+.rulingPaper h2{font-size:clamp(34px,5svh,54px);text-align:center;color:#882b43}
+.rulingPaper{position:relative;padding-bottom:clamp(66px,9svh,100px);width:min(86vw,520px)}
+.rulingPaper #decree p{text-align:center}
+#decree p:last-child{color:#8b2e45}
+.stampLine{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:clamp(24px,7vw,48px);margin-top:16px}
+.stampLine .script{margin:0}
+.verdictSeal{display:inline-grid;place-items:center;min-width:96px;letter-spacing:0;line-height:1.28;padding:1px 18px 5px;border:4px double currentColor;color:#a93739;font-family:Ink,serif;font-size:clamp(24px,4svh,35px);transform:rotate(-12deg);border-radius:6px;mix-blend-mode:multiply}
+.breeze{color:#fff5df;font:17px/1.6 Type,Tahoma,sans-serif;pointer-events:none;text-shadow:0 1px 6px #070219,0 0 12px #000;background:#0b103898;border-radius:25px;padding:5px 17px}
+@media(max-width:550px){
+ .rulingPaper{padding:34px 6.8vw 78px}
+ .rulingPaper #decree p{font-size:clamp(20px,5.43vw,24px);line-height:1.58}
+ .ruling button{min-width:min(34vw,130px);min-height:48px}
+ .ruling{column-gap:12px;width:100%}
+}
+@media(max-width:365px){
+ .ruling .cta,.ruling .secondary{padding-inline:12px}
+ .appealStage .center{padding-inline:9px;gap:15px}
+}
+@media(orientation:portrait) and (min-height:640px){.appealStage{touch-action:none}}
+/* Touching the ink folds the last page. */
+.inkSignature{position:relative;display:flex;margin-right:auto;isolation:isolate;min-height:48px;color:#91354a;gap:.22em;direction:ltr;transform:rotate(-4deg);padding-inline:6px}
+body[data-screen=letter] .sheet .inkSignature .script{margin:0;top:0;padding-block:7px 9px}
+.inkSignature svg{width:18px;height:18px;color:#b97431;animation:twinkle 2s ease-in-out infinite}
+.inkSignature:after{content:'';position:absolute;width:97%;height:11px;bottom:-2px;border-top:1.4px solid #a9504d;border-radius:50%;transform:rotate(-3deg)}
+#foldHint{font-size:17px;padding-inline:21px}
+body[data-screen=letter] .finalNote{padding-bottom:clamp(55px,8.45svh,104px)}
+/* The first few seconds are a true blackout. The flower returns at dawn. */
+body[data-screen=afterword]{background:#020207}
+body[data-screen=afterword] #air,body[data-screen=afterword] #backdrop{opacity:0;transition:opacity 1.8s}
+body[data-screen=afterword].dawn #air{opacity:.74}
+body[data-screen=afterword].dawn #backdrop{opacity:.85;transition:opacity 6s}
+body[data-screen=afterword] #horizon{opacity:.58;scale:1;filter:brightness(.52)}
+body[data-screen=afterword] .round{background:transparent;border-color:#ffe0a83a;color:#f5ddadcf;backdrop-filter:none}
+.credits{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--top) + 44px) 13px calc(var(--bottom) + 16px)}
+.blackout,.waitWord{position:absolute;top:49%;left:50%;width:94%;translate:-50% -50%;transition:opacity .58s;animation:fadeIn .68s both}
+.blackout h2,.waitWord h2{font-size:clamp(41px,min(11vw,8.6svh),74px);font-weight:normal;color:#ffebbd}
+.waitWord p{animation:arrive .8s .59s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.credits .fadeWord{animation:fadeDown .6s both}
+@keyframes fadeDown{to{opacity:0;transform:translateY(-7px)}}
+.lastPage{display:flex;flex-direction:column;gap:clamp(10px,1.6svh,20px);align-items:center;justify-content:center}
+.lastBloom{width:clamp(68px,12.5svh,140px);aspect-ratio:1;background:url(florals.webp) var(--x) var(--y)/300% 200% no-repeat;animation:flowerWake 1.8s cubic-bezier(.21,.76,.14,1) both;filter:drop-shadow(0 0 24px #ffbf7988)}
+@keyframes flowerWake{from{opacity:0;transform:translateY(10px) scale(.45) rotate(-48deg)}}
+.promiseLine{visibility:hidden;opacity:0;transition:opacity 1.1s ease,transform 1.32s;transform:translateY(8px)}
+.promiseLine.seen{visibility:visible;opacity:1;transform:none}
+.lastPage p{font-size:clamp(20px,min(5.6vw,3.5svh),33px);line-height:1.55}
+.lastPage .answer{margin-top:.5svh;color:#fff6e4}
+.answer strong{font:1.64em/1.4 Ink;display:inline-block;padding:0 .22em .08em}
+.lastGreeting .divider{margin:0 auto 2.4svh;color:#edbc72}
+.lastGreeting h2{font-size:clamp(31px,min(8.2vw,5.32svh),57px);line-height:1.56;padding:0 .16em .14em;margin-bottom:0}
+.finalAction{padding-top:1.6svh}
+#revealAll{position:absolute;bottom:calc(var(--bottom) + 1svh);left:50%;translate:-50%;font-size:16px}
+@media(max-height:640px){
+ .lastPage{gap:8px}.lastPage p{font-size:19px}.lastGreeting h2{font-size:29px}.lastGreeting .divider{margin-bottom:10px}
+ .lastBloom{width:67px}.credits{padding-top:56px;padding-bottom:22px}
+ .finalAction{padding-top:10px}.finalAction .cta{min-height:44px;padding:8px 22px}
+ #foldHint{font-size:16px}
+}
+@media(max-height:615px) and (orientation:portrait){
+ .appealStage .center{gap:11px;padding:50px 8px 10px}
+ .rulingPaper{padding:24px 6vw 56px}
+ .rulingPaper #decree p{font-size:18px;line-height:1.43}
+ .rulingPaper .mast{margin-bottom:3px}
+ .rulingPaper h2{font-size:30px}
+ .stampLine{margin-top:11px}
+ .breeze{font-size:16px;padding:3px 10px}
+ body[data-screen=letter] .center{gap:10px;padding:51px 9px 12px}
+ body[data-screen=letter] .sheet.finalNote{padding:25px 6vw 35px}
+ body[data-screen=letter] .sheet p{line-height:1.37;margin-bottom:.25em}
+ .inkSignature{min-height:41px}
+ #foldHint{min-height:40px;padding:7px 14px 5px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ .lastPage{gap:4px}.lastPage .lastBloom{width:48px}
+ .lastPage p{font-size:17px}.lastGreeting h2{font-size:25px}.lastGreeting .divider{margin:4px auto}
+ #revealAll{top:var(--top);bottom:auto}
+ .credits{padding-top:32px}
+}
+@media(prefers-reduced-motion:reduce){
+ .midnightScene *,.credits *{animation:none!important;transition:none!important}
+ .face .orbit,.running .dialTitle,.lit .face,.breeze{display:none}
+ .midnightScene .midnightWords p,#jump.cta{visibility:visible;opacity:1}
+}
