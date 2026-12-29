@@ -6,8 +6,9 @@
 <link rel="preload" href="nightprint.webp" as="image" media="(max-aspect-ratio:1/1)">
 <link rel="preload" href="lake.webp" as="image" media="(aspect-ratio > 1/1)">
 <link rel="preload" href="aref-ruqaa-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="gift.css?v=8">
+<link rel="stylesheet" href="gift.css?v=18">
 <link rel="stylesheet" href="celebration.css?v=5">
+<link rel="stylesheet" href="rail-path.css?v=17">
 </head>
 <body data-screen="eve">
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
@@ -74,6 +75,7 @@
 <div id="morning"></div><div id="water"></div><picture id="city"><source media="(max-aspect-ratio:1/1)" srcset="tall.webp"><img src="wide.webp" fetchpriority="low" alt=""></picture>
 <div id="pond"></div><div id="portrait"></div>
 </div>
+<div id="panorama" aria-hidden="true"><div id="scenery"></div><canvas id="rails"></canvas></div>
 <div id="floating" aria-hidden="true"></div>
 <canvas id="air" aria-hidden="true"></canvas>
 <main id="main" tabindex="-1" aria-live="polite"></main>
@@ -81,7 +83,10 @@
 <button id="sound" class="round" aria-label="إيقاف الصوت" title="إيقاف الصوت" aria-pressed="true" data-enabled="true"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="soundLabel" aria-hidden="true">الصوت مفعّل</span></button>
 <button id="back" class="round" aria-label="رجوع" hidden><svg><use href="#play"/></svg></button>
 <button class="round" id="post" aria-label="رسائلج" hidden><svg><use href="#envelope"/></svg></button>
-<audio id="score" loop src="night.mp3" preload="auto"></audio><audio id="purr" src="mew.mp3" preload="metadata"></audio>
+<img src="rail-station.webp" id="postcardArt" alt="" aria-hidden="true">
+<audio id="trainAudio" loop playsinline src="rail-express.mp3" preload="none"></audio>
+<audio id="score" playsinline loop src="night.mp3" preload="auto"></audio><audio id="purr" src="mew.mp3" preload="metadata"></audio>
 <audio id="midnight" src="midnight.mp3" preload="auto"></audio>
-<script src="garden.js?v=3"></script><script src="sky.js?v=6"></script><script src="celebration.js?v=5"></script><script src="gift.js?v=9"></script>
+<script src="rail-gl.js?v=17" defer></script>
+<script src="garden.js?v=3"></script><script src="sky.js?v=17"></script><script src="celebration.js?v=5"></script><script src="rail-path.js?v=18"></script><script src="gift.js?v=18"></script>
 </body></html>

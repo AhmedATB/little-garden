@@ -349,54 +349,72 @@ body[data-screen=letter] .sheet p,.littleNote p,.petition p{font-size:17px;line-
 #sound .bars{flex:none}
 @media(max-width:550px){#sound{padding-inline:9px}#sound .soundLabel{font-size:11px}}
 
+/* The garden walk is a cinematic stage, not a list of cards: paths link five
+   luminous buds to the progress medallion while an open wish reads below. */
+body[data-screen=grove] #horizon{opacity:1;scale:1;background-image:linear-gradient(180deg,#040b2866 0%,#04113621 25%,#06133126 48%,#02081dde 100%),url(grove.webp),url(nightprint.webp);background-position:center,center,center 70%;background-size:cover,cover,cover}
+.groveScene{--wishColor:#ffdc9e;position:relative;isolation:isolate;min-height:100%;width:min(100%,980px);margin-inline:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:clamp(8px,1.25dvh,15px);padding:calc(var(--top) + 46px) clamp(16px,4.8vw,42px) calc(var(--bottom) + 6px)}
+.groveHead{text-align:center;width:100%;text-shadow:0 2px 12px #020b29,0 0 20px #091130}
+.groveEyebrow{display:flex;align-items:center;justify-content:center;gap:12px;color:#ffdba6;font:500 14px/1.25 Type,Tahoma,sans-serif;margin-bottom:5px}
+.groveEyebrow svg{width:16px;height:16px;color:#eac88d}
+.groveHead h2{font:clamp(36px,min(10.2vw,5.5svh),64px)/1.36 Ink,serif;color:#fff0c5;margin:0 0 2px;text-shadow:0 0 25px #fabe7b50,0 2px 9px #041020}
+.groveHead p{font:clamp(18px,min(5.3vw,2.7svh),26px)/1.5 Book,serif;color:#fff5e2}
+.groveMap{position:relative;width:min(100%,460px);height:clamp(225px,39svh,355px);min-height:0;flex:none;isolation:isolate}
+.groveMap:before{content:'';position:absolute;z-index:-1;inset:2% -1%;background:radial-gradient(ellipse at 50% 49%,#040b26b3 0%,#050d3870 45%,transparent 72%);pointer-events:none}
+.groveVines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.groveThreads{stroke:#f2ca857c;stroke-width:1.15;stroke-dasharray:4 3;fill:none;filter:drop-shadow(0 0 4px #ffdb9070)}
+.groveLeaves{fill:#6eaa9d55;stroke:#acd4aa92;stroke-width:1}
+.groveVineStars{fill:#ffe3a9;stroke:none;filter:drop-shadow(0 0 5px #ffdd8a)}
+.groveBloom{--node:68px;display:flex;position:absolute;left:var(--gx);top:var(--gy);translate:-50% -50%;width:clamp(80px,24vw,115px);min-height:86px;gap:4px;flex-direction:column;justify-content:flex-start;color:var(--bloom);z-index:1}
+.groveBloom:nth-of-type(1){--gx:18%;--gy:24%}
+.groveBloom:nth-of-type(2){--gx:50%;--gy:20%}
+.groveBloom:nth-of-type(3){--gx:82%;--gy:24%}
+.groveBloom:nth-of-type(4){--gx:29%;--gy:72%}
+.groveBloom:nth-of-type(5){--gx:71%;--gy:72%}
+.groveDisc{position:relative;display:grid;place-items:center;width:var(--node);height:var(--node);flex:none;border-radius:50%;isolation:isolate;background:radial-gradient(circle at 50% 64%,#213859e8,#08132de8 67%,#06112ae5);border:1px solid color-mix(in srgb,var(--bloom),transparent 44%);box-shadow:0 0 0 4px #0c183a75,0 6px 17px #0009,0 0 23px color-mix(in srgb,var(--bloom),transparent 73%);transition:border-color .35s,box-shadow .4s}
+.groveDisc:after{content:'';position:absolute;pointer-events:none;inset:5px;border-radius:50%;border:1px dotted #fff1cb3d}
+.groveDisc .groveBud{width:65%;height:65%;overflow:visible;stroke:var(--bloom);fill:none;stroke-width:1.45;filter:drop-shadow(0 0 5px currentColor);transition:opacity .3s,scale .35s;animation:budBreathe 3.8s ease-in-out infinite}
+.groveBloom:nth-of-type(2) .groveBud{animation-delay:-.8s}.groveBloom:nth-of-type(3) .groveBud{animation-delay:-1.65s}.groveBloom:nth-of-type(4) .groveBud{animation-delay:-2.3s}.groveBloom:nth-of-type(5) .groveBud{animation-delay:-3s}
+.budStem{stroke:#b7cba9}.budShell{fill:color-mix(in srgb,currentColor,transparent 82%)}.budHeart{fill:color-mix(in srgb,currentColor,transparent 48%)}.budGlint{stroke-width:1;opacity:.75}
+@keyframes budBreathe{50%{scale:1.06;filter:drop-shadow(0 0 10px currentColor)}}
+.grovePetals{position:absolute;inset:7px;background:url(florals.webp) var(--bx) var(--by)/300% 200% no-repeat;border-radius:50%;mask-image:radial-gradient(circle,#000 48%,#000c 60%,transparent 73%);opacity:0;scale:.6;transition:opacity .45s,scale .5s}
+.groveMark{position:absolute;right:-2px;bottom:-2px;border:1px solid #ffdfb49e;border-radius:50%;height:19px;width:19px;background:#0b2231;display:grid;place-items:center;color:#ffe9b4;opacity:0;scale:.6;transition:opacity .3s,scale .3s}
+.groveMark svg{height:11px;width:11px;stroke-width:2}
+.groveTag{max-width:100%;font:500 clamp(13px,3.65vw,16px)/1.2 Type,Tahoma,sans-serif;text-shadow:0 2px 8px #000;white-space:nowrap;color:#ffe9cc;background:#08122aaf;border-radius:16px;padding:3px 7px}
+.groveBloom.isBlooming .groveBud{opacity:0;scale:.6;animation:none}
+.groveBloom.isBlooming .grovePetals,.groveBloom.isBlooming .groveMark{opacity:1;scale:1}
+.groveBloom.isCurrent .groveDisc{border-color:var(--bloom);box-shadow:0 0 0 3px #e9ca954d,0 0 30px color-mix(in srgb,var(--bloom),transparent 38%),0 6px 15px #0008}
+.groveBloom.isCurrent .groveTag{color:#fff2cf;background:#263650e6}
+.groveBloom:focus-visible{outline-offset:2px;border-radius:18px}
+.groveProgress{position:absolute;left:50%;top:53%;translate:-50% -50%;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#0d2639,#050e29);box-shadow:0 0 15px #ffd18037;display:grid;place-items:center;color:#ffe3a9;pointer-events:none}
+.groveProgress svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:2;transform:rotate(-90deg)}
+.groveRingTrack{stroke:#ffe0a847}.groveRingFill{stroke:#ffcc8a;stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.15,.72,.21,1);filter:drop-shadow(0 0 4px #ffd58c)}
+#groveCount{font:500 15px/1 Type,Tahoma,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
+.groveThreads path{transition:stroke .5s,opacity .5s}
+.groveThreads .litVine{stroke:#ffe0a8;stroke-dasharray:0;opacity:1;stroke-width:1.7}
+.groveComplete .groveThreads{stroke:#ffe0a8;stroke-dasharray:0;opacity:.8;transition:stroke .5s}
+.groveSecret{position:absolute;left:50%;top:53%;translate:-50% -50%;width:45px;height:45px;border-radius:50%;color:#ffefc2;background:radial-gradient(circle,#a37348,#332c47 60%,#0b1b33);border:1px solid #ffecc8a0;box-shadow:0 0 12px #ffd89c;z-index:2;animation:groveSecretPulse 2s ease-in-out infinite}
+.groveSecret svg{width:23px;height:23px;filter:drop-shadow(0 0 5px #ffe0a6)}
+@keyframes groveSecretPulse{50%{box-shadow:0 0 24px #ffdfa9b8;scale:1.055}}
+.groveBlessed .groveSecret{animation:none;box-shadow:0 0 27px #ffdfa9b8}
+.groveBlessed .groveThreads .litVine{stroke:#ffe7af}
+@media(max-height:660px) and (orientation:portrait),(max-width:355px){.groveSecret{width:44px;height:44px}.groveSecret svg{width:19px;height:19px}}
+@media(max-height:510px) and (orientation:landscape){.groveSecret{width:44px;height:44px}.groveSecret svg{width:18px;height:18px}}
+@media(prefers-reduced-motion:reduce){.groveSecret{animation:none}}
+.groveComplete .groveProgress{box-shadow:0 0 26px #ffdc9e8c;transition:box-shadow .6s}
+.groveWish{--wishColor:#ffdc9e;position:relative;width:min(100%,470px);min-height:clamp(124px,17svh,165px);padding:13px 19px 15px;text-align:center;display:grid;align-content:center;justify-items:center;gap:3px;isolation:isolate;border:1px solid color-mix(in srgb,var(--wishColor),transparent 49%);border-radius:21px 21px 12px 12px;background:linear-gradient(155deg,#152443ef,#08152dee 63%,#0b132af5);box-shadow:0 12px 35px #02071980,inset 0 0 35px color-mix(in srgb,var(--wishColor),transparent 94%);transition:border-color .3s}
+.groveWish:before,.groveWish:after{content:'';position:absolute;width:22px;height:22px;border:1px solid var(--wishColor);opacity:.65;pointer-events:none}
+.groveWish:before{top:7px;right:7px;border-left:none;border-bottom:none;border-radius:0 10px 0 0}.groveWish:after{bottom:7px;left:7px;border-right:none;border-top:none;border-radius:0 0 0 7px}
+.groveWishIcon{height:18px;color:var(--wishColor);filter:drop-shadow(0 0 6px currentColor)}
+.groveWishIcon svg{width:18px;height:18px}
+.groveWish h3{font:400 clamp(24px,5.9vw,34px)/1.3 Ink,serif;margin:0;color:var(--wishColor);text-shadow:0 0 14px #ffbe6740}
+.groveWish p{font:clamp(18px,4.7vw,23px)/1.44 Book,serif;color:#fff5e1;text-shadow:none;margin:0;max-width:100%;text-wrap:pretty}
+.groveFoot{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.groveFoot .cta{min-height:45px;padding:10px 23px 8px;min-width:145px}
+.groveFoot p{color:#fff0d6;font:500 13px/1.5 Type,Tahoma,sans-serif;text-shadow:0 1px 5px #000}
+@media(max-width:355px){.groveBloom{--node:58px;width:82px;min-height:75px}.groveTag{font-size:12px;padding-inline:5px}.groveProgress{width:48px;height:48px}#groveCount{font-size:13px}.groveScene{padding-inline:12px}.groveWish{padding-inline:16px}}
+@media(max-height:660px) and (orientation:portrait){.groveScene{gap:7px;padding-top:calc(var(--top) + 39px);padding-bottom:10px}.groveHead h2{font-size:35px}.groveHead p{font-size:18px}.groveEyebrow{font-size:12px;margin-bottom:2px}.groveMap{height:clamp(200px,36svh,238px)}.groveBloom{--node:60px;min-height:77px;gap:2px}.groveProgress{width:47px;height:47px}.groveWish{gap:2px;padding-block:8px 10px;min-height:116px}.groveWish h3{font-size:23px}.groveWish p{font-size:18px;line-height:1.38}.groveWishIcon{height:15px}.groveWishIcon svg{width:15px;height:15px}.groveFoot{gap:3px}.groveFoot .cta{min-height:42px;padding-block:8px 6px}.groveFoot p{font-size:12px}}
+@media(min-aspect-ratio:1/1){body[data-screen=grove] #horizon{background-image:linear-gradient(180deg,#040b2870,#04113628 35%,#02081dce 100%),url(lake.webp);background-position:center,center;background-size:cover,cover}.groveScene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title title" "map wish" "foot foot";justify-content:center;align-content:center;justify-items:center;column-gap:clamp(16px,4vw,40px);padding-inline:clamp(15px,4vw,40px)}.groveHead{grid-area:title}.groveMap{grid-area:map;height:clamp(210px,43svh,360px)}.groveWish{grid-area:wish;min-height:170px;align-self:center}.groveFoot{grid-area:foot}.groveBloom{--node:60px}.groveHead h2{font-size:clamp(29px,5.7svh,63px)}}
+@media(max-height:510px) and (orientation:landscape){.groveScene{gap:6px;align-content:start;padding-top:45px;padding-bottom:9px}.groveEyebrow{display:none}.groveHead h2{font-size:29px}.groveHead p{font-size:16px}.groveMap{height:195px}.groveBloom{--node:53px;min-height:69px;gap:2px}.groveTag{font-size:12px}.groveProgress{width:42px;height:42px}.groveWish{min-height:137px;gap:3px;padding-block:10px}.groveWish p{font-size:18px}.groveWish h3{font-size:25px}.groveFoot .cta{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.groveBloom .groveBud{animation:none}.groveRingFill{transition:none}}
 
-/* A full-screen, art-led walk. One large scene and one large interaction at
-   a time: no small map, cards, tiny nodes or forced timers. */
-body[data-screen=walk] #horizon{opacity:1;scale:1;background-position:center;background-size:cover}
-body[data-screen=walk][data-walk-step="0"] #horizon{background-image:linear-gradient(180deg,#03102c9e 0%,#05122c25 37%,#04102729 61%,#02091eb5 100%),url(grove.webp),url(nightprint.webp)}
-body[data-screen=walk][data-walk-step="1"] #horizon{background-image:linear-gradient(180deg,#05102ca8 0%,#08172a25 36%,#05122d1f 63%,#02091ec5 100%),url(bridge.webp),url(river.webp)}
-body[data-screen=walk][data-walk-step="2"] #horizon{background-image:linear-gradient(180deg,#04102a9e 0%,#10142d1b 42%,#03102b38 67%,#03081dcf 100%),url(fountain.webp),url(grove.webp)}
-.walkScene{--walkGold:#ffce95;width:min(100%,840px);min-height:100%;margin-inline:auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(13px,2.15dvh,25px);padding:calc(var(--top) + 54px) clamp(18px,5.4vw,52px) calc(var(--bottom) + 10px);isolation:isolate}
-.walkScene:before{content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 57% at 50% 43%,#0208269c,#040c292b 65%,transparent);opacity:.77;transition:opacity .6s}
-.walkScene.walkOpened:before{opacity:1}
-.walkHead{position:relative;text-align:center;width:100%;text-shadow:0 2px 10px #000b,0 0 17px #06102b;flex:none}
-.walkKicker{font:500 clamp(15px,3.75vw,19px)/1.4 Type,Tahoma,sans-serif;color:var(--walkGold);display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:11px;letter-spacing:.01em}
-.walkKicker svg{width:14px;height:14px;fill:currentColor;stroke:none;filter:drop-shadow(0 0 6px currentColor)}
-.walkHead h2{font:clamp(38px,min(10.5vw,6.1svh),66px)/1.4 Ink,serif;margin:0 0 5px;color:#fff0c5;text-shadow:0 0 18px #ffbc7340,0 2px 9px #020b24}
-.walkHead p{font:clamp(21px,5.2vw,29px)/1.55 Book,serif;color:#fff5df;max-width:550px;margin-inline:auto}
-.walkCenter{width:100%;min-height:clamp(240px,42svh,420px);flex:1;display:grid;place-items:center;position:relative}
-.walkHero{position:relative;z-index:1;width:clamp(190px,min(84vw,43svh),365px);aspect-ratio:1.04;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--walkGold);gap:8px;isolation:isolate;padding:4px 12px 10px;transition:transform .3s;touch-action:pan-y}
-.walkHero:active{transform:scale(.96)}
-.walkHero:focus-visible{outline:3px solid #ffe1a2;outline-offset:6px}
-.walkHalo{position:absolute;inset:-18%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at 50% 44%,color-mix(in srgb,var(--walkGold),transparent 83%),#06142d3c 33%,transparent 68%);pointer-events:none;animation:walkHalo 3.2s ease-in-out infinite}
-@keyframes walkHalo{50%{scale:1.12;opacity:.65}}
-.walkHero .walkEmblem{width:100%;height:calc(100% - 50px);flex:1 1 auto;min-height:0;max-height:100%;overflow:visible;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--walkGold),transparent 28%));pointer-events:none}
-.walkHero .walkTouch{font:500 clamp(19px,5.2vw,25px)/1.3 Type,Tahoma,sans-serif;color:#4c2a3b;background:linear-gradient(130deg,#f8ca8b,#fff1c8 50%,#efb978);box-shadow:0 0 0 4px #07142b9c,0 0 25px #ffcf8b44;white-space:nowrap;pointer-events:none;border-radius:50px;min-height:48px;display:grid;place-items:center;padding:10px 25px 8px}
-.walkScene[data-walk="1"] .walkHero{border-radius:50% 50% 25px 25px}
-.walkScene[data-walk="2"] .walkHero{border-radius:50% 50% 30px 30px}
-.walkMessage{width:min(100%,620px);padding:clamp(12px,2.6svh,28px) clamp(9px,3.8vw,32px) clamp(14px,3svh,34px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.7svh,17px);text-align:center;isolation:isolate}
-.walkMessage:before{content:'';position:absolute;inset:-6% -8%;z-index:-1;background:radial-gradient(ellipse,#040b2e97 0%,#06112c7a 40%,transparent 75%);pointer-events:none}
-.walkCenter:after{content:'';position:absolute;z-index:-1;inset:-7%;pointer-events:none;border-radius:50%;opacity:0;background:radial-gradient(ellipse,color-mix(in srgb,var(--walkGold),transparent 75%),transparent 70%)}
-.walkOpened .walkCenter:after{animation:walkIlluminate 1.2s ease-out}
-@keyframes walkIlluminate{0%{opacity:0;scale:.5}38%{opacity:.78}100%{opacity:0;scale:1.25}}
-.walkBlessing{height:34px;color:var(--walkGold);filter:drop-shadow(0 0 12px currentColor)}
-.walkBlessing svg{height:34px;width:34px}
-.walkMessage h3{font:400 clamp(28px,7.7vw,44px)/1.4 Ink,serif;color:var(--walkGold);margin:0;text-shadow:0 0 21px #ffb97740}
-.walkMessage p{font:clamp(27px,min(7.5vw,4.8svh),39px)/1.6 Book,serif;color:#fff6e3;line-break:normal;overflow-wrap:break-word;text-wrap:pretty;text-shadow:0 2px 6px #000c,0 0 13px #03102e}
-.walkLine{width:min(72%,215px);height:14px;display:flex;align-items:center;justify-content:center;gap:9px;color:var(--walkGold)}
-.walkLine:before,.walkLine:after{content:'';height:1px;background:linear-gradient(90deg,transparent,currentColor);flex:1}.walkLine:after{rotate:180deg}
-.walkLine svg{fill:currentColor;stroke:none;width:13px;height:13px}
-.walkFoot{width:100%;display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.walkFoot .cta{width:min(88%,350px);min-height:56px;font-size:clamp(18px,5.1vw,22px);padding:13px 22px 10px}
-.walkFoot .walkSkip{min-height:44px;color:#fff0d5;font-size:clamp(15px,4vw,18px);text-shadow:0 2px 6px #000}
-.walkFoot .walkSkip:hover{background:#0d193582}
-@media(max-height:660px) and (orientation:portrait){.walkScene{gap:10px;padding-top:calc(var(--top) + 42px);padding-bottom:11px}.walkKicker{font-size:15px;margin-bottom:6px}.walkHead h2{font-size:clamp(34px,9.2vw,43px)}.walkHead p{font-size:21px;line-height:1.45}.walkCenter{min-height:220px}.walkHero{width:clamp(185px,min(80vw,40svh),280px)}.walkMessage{padding:17px 18px 22px;gap:7px}.walkMessage h3{font-size:32px}.walkMessage p{font-size:26px;line-height:1.48}.walkBlessing,.walkBlessing svg{width:26px;height:26px}.walkFoot .cta{min-height:49px;padding-block:10px 8px}.walkFoot .walkSkip{min-height:44px}}
-@media(max-width:355px){.walkScene{padding-inline:13px}.walkHead h2{font-size:34px}.walkHead p{font-size:20px}.walkMessage{padding-inline:15px}.walkMessage p{font-size:25px}.walkMessage h3{font-size:30px}}
-@media(min-aspect-ratio:1/1){body[data-screen=walk][data-walk-step="0"] #horizon{background-image:linear-gradient(180deg,#03102c9e,#05122c25 38%,#02091ec5),url(lake.webp)}body[data-screen=walk][data-walk-step="1"] #horizon{background-image:linear-gradient(180deg,#05102ca8,#08172a25 38%,#02091ec5),url(river.webp)}body[data-screen=walk][data-walk-step="2"] #horizon{background-image:linear-gradient(180deg,#04102a9e,#10142d1b 38%,#03081dcf),url(lake.webp)}}
-@media(max-height:535px) and (orientation:landscape){.walkScene{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:1fr auto;grid-template-areas:"heading center" "footer footer";align-items:center;gap:8px 20px;padding:48px 35px 11px;justify-content:center;min-height:100%}.walkHead{grid-area:heading}.walkKicker{font-size:15px;margin-bottom:7px}.walkHead h2{font-size:34px}.walkHead p{font-size:21px}.walkCenter{grid-area:center;min-height:185px}.walkHero{width:min(35vw,61svh,245px);min-width:170px;aspect-ratio:1.02}.walkHero .walkTouch{font-size:18px;min-height:44px;padding:8px 17px 6px}.walkMessage{padding:12px 17px 15px;gap:7px}.walkMessage h3{font-size:29px}.walkMessage p{font-size:23px;line-height:1.4}.walkBlessing,.walkBlessing svg{height:24px;width:24px}.walkFoot{grid-area:footer;flex-direction:row;gap:12px}.walkFoot .cta{width:min(41vw,280px);min-height:46px;padding:8px 22px}.walkFoot .walkSkip{font-size:15px}}
-@media(prefers-reduced-motion:reduce){.walkHalo,.walkOpened .walkCenter:after{animation:none}.walkScene:before{transition:none}}
-/* The revealed wish replaces the scene's invitation instead of stacking a
-   second headline on top of it. This keeps large text readable on short phones. */
-.walkOpened .walkHead h2,.walkOpened .walkHead p{display:none}
-.walkOpened .walkKicker{margin-bottom:0}
-@media(max-height:535px) and (orientation:landscape){.walkOpened.walkScene{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"heading" "center" "footer";padding-top:42px}.walkOpened .walkHead{min-height:0}.walkOpened .walkCenter{min-height:0}.walkOpened .walkMessage{padding-block:3px 6px;max-width:650px;gap:4px}.walkOpened .walkMessage h3{font-size:26px}.walkOpened .walkMessage p{font-size:23px;line-height:1.38}.walkOpened .walkBlessing,.walkOpened .walkBlessing svg{height:20px;width:20px}}
+.groveReturnMap{min-height:44px;padding:6px 12px;margin-top:2px;font:500 13px/1.2 Type,Tahoma,sans-serif;color:#ffe5b5;border-top:1px solid #ffdf9a38}.groveReturnMap svg{width:15px;height:15px}

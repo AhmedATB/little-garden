@@ -1,0 +1,243 @@
+/* The body is the clip boundary for ALL layers, including the outgoing curtain.
+   A screen owns internal vertical overflow. The top-level document never scrolls. */
+html {width:100%;height:100%;height:100dvh;max-width:100%;overflow:hidden;overflow:clip;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body {position:fixed;left:0;top:0;right:auto;bottom:auto;width:var(--visibleW,100%);height:var(--visibleH,100dvh);max-width:100%;margin:0;overflow:hidden;contain:strict;isolation:isolate}
+#floating,#curtain,#backdrop,#main,#air,#panorama{max-width:100%;max-height:100%;inset:0;min-width:0;min-height:0}
+#main{height:100%;width:100%;overflow-x:hidden;overscroll-behavior:none}
+#air{display:block}
+#backdrop,#floating,#panorama{overflow:hidden;contain:paint}
+body:not([data-screen=wish]) #floating{pointer-events:none}
+#sound{border-radius:26px;font-size:16px;width:44px;min-width:44px;min-height:42px;gap:6px;padding:0;background:#080f29b8}
+#sound .soundLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#sound[data-enabled=true] .bars:not(.playing){opacity:.85}
+#sound[data-enabled=true] .bars:not(.playing) i{background:#ffdb8f}
+#sound[data-enabled=false] .bars{opacity:.8}
+#sound[data-enabled=false] .bars:after{display:block}
+#sound[data-enabled=true] .bars.playing{color:#ffecb7}
+#back,#post{min-height:42px;min-width:42px}
+#postcardArt{display:none}
+#panorama{position:absolute;display:none;pointer-events:none;isolation:isolate;background:#080d2a url('lake.webp') var(--shift,50%) 56%/auto 128% repeat-x}
+body.onRails #panorama{display:block}
+#panorama:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#030a2570,#30205610 45%,#4f284515 52%,#070616a9)}
+#scenery,#rails{position:absolute;inset:0;width:100%;height:100%;display:block}
+#scenery{background-position:var(--shift) center;background-size:cover;transform:scale(var(--step,1));transition:transform .06s}
+body.railReady #scenery{display:none}
+body:not(.railReady) #rails{opacity:0}
+body.onRails #air{opacity:.52}
+body.onRails #main{touch-action:none}
+body:is([data-screen=station],[data-screen=inspect],[data-screen=trial],[data-screen=verdict],[data-screen=postcard],[data-screen=printRide]) #horizon{opacity:1;scale:1;background-image:linear-gradient(#0408222e,#04052236),url(rail-station.webp);background-position:50% 52%;background-size:cover}
+body:is([data-screen=inspect],[data-screen=trial],[data-screen=verdict]) #horizon{background-image:url(rail-inspector.webp);filter:blur(18px) brightness(.39);scale:1.12}
+body:is([data-screen=postcard],[data-screen=printRide]) #horizon{background-image:linear-gradient(#0305273d,#0305258c),url('grove.webp');filter:brightness(.74)}
+body[data-screen=postcard] #air{opacity:.77}
+.railScene,.platform,.caseFile,.postRide{isolation:isolate;position:relative;min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding:max(7.3dvh,calc(var(--top) + 42px)) 17px max(var(--bottom),3.6dvh);gap:10px}
+.railHead,.railFoot,.casePanel,.boarding{z-index:2;position:relative;width:min(100%,590px);pointer-events:none}
+.railHead h2{font:clamp(35px,min(10.7vw,6.1dvh),68px)/1.33 Ink;color:#ffe5af;text-shadow:0 2px 14px #130923,0 2px 5px #14051d;padding-bottom:.15em;margin:0;text-wrap:balance}
+.railHead p,.railFoot p,.casePanel p,.boarding p,.printPage>p{margin:0 auto;font:clamp(20px,min(5.94vw,3.12dvh),30px)/1.5 Book;max-width:22em;text-wrap:balance;text-shadow:0 1px 3px #000,0 2px 14px #030622,0 1px 22px #080b22}
+.railHead p{color:#fff4e5}
+.railHead button,.casePanel button,.railFoot button,.boarding button{pointer-events:auto}
+.platform .railHead h2{font-size:clamp(39px,7.2dvh,86px)}
+.platform{min-height:max(100%,450px)}
+.platform:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#03113720,transparent 47% 61%,#110b2b57 76%,#0d082484)}
+.boarding{width:min(89vw,450px);margin-bottom:1dvh;perspective:1000px}
+.boarding p{font:500 16px/1.45 Type;margin:17px auto 0}
+.trainPass{width:100%;height:clamp(105px,17dvh,157px);display:flex;flex-direction:row-reverse;direction:rtl;color:#422134;gap:0;touch-action:none;user-select:none;filter:drop-shadow(0 8px 8px #13041cbc);font:17px/1.35 Type;transform:rotate(-3deg);border-radius:0}
+.passMain,.passStub{height:100%;display:flex;justify-content:center;align-items:center;flex-direction:column;position:relative;border-radius:9px;background:#ffe8c0 url(paper.webp) center 45%/140% auto;outline:1px solid #b47947;outline-offset:-7px}
+.passMain{width:74%;padding-inline:10px;border-right:0;font-size:clamp(14px,3.69vw,17px)}
+.passTitle{font:clamp(29px,4.55dvh,44px)/1.2 Ink;color:#8a2540;margin-bottom:6px}
+.passFlowers{display:flex;margin-top:3px}
+.railFlower{display:block;width:clamp(24px,4dvh,36px);aspect-ratio:1;background:url(florals.webp) var(--tx) var(--ty)/300% 200% no-repeat}
+.passStub{width:26%;color:#ffe1a5;outline-color:#ebbf7d;background:linear-gradient(130deg,#12364a,#092535 57%,#195262);border-right:2px dashed #8b592e;font-size:clamp(11px,3.24vw,14px);transform-origin:100% 45%}
+.passStub b{font:clamp(23px,4.4dvh,39px)/1.52 Ink}
+.passStub svg{height:17px;width:17px;fill:#ffdfa0}
+.railScene:before,.caseFile:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#040819de,#06071da3 18%,transparent 37% 54%,#04072088 64%,#02051bef 87%)}
+.railCenter{flex:1;min-height:50px;width:100%}
+.railFoot,.casePanel{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2dvh,22px)}
+.railFoot small{font:15px Type;color:#ffe7be}
+.railFoot p{max-width:min(505px,99%)}
+.railFoot h3{font:clamp(28px,4.7dvh,46px)/1.32 Ink;margin:0;color:var(--bud);text-shadow:0 1px 8px black}
+.railFoot .cta{min-width:157px}
+.railScene>*{transition:opacity .18s}
+body.walking .railScene>*{opacity:0;pointer-events:none}
+body.walking .railScene button{pointer-events:none}
+body.walking .railScene:before{opacity:.38}
+#knock,.floatObject,.tracks{position:absolute;left:50%;top:49%;translate:-50% -50%;display:flex;align-items:center;justify-content:center}
+#knock{width:63px;height:63px;border-radius:50%;background:radial-gradient(#a55a2c,#56292c);border:2px solid #ffc57c;box-shadow:0 0 0 4px #7c4d24,0 0 0 5px #ffe0a3,0 0 33px #ffc34e99;animation:knock 2s infinite}
+#knock svg{width:30px;height:30px}
+@keyframes knock{50%{box-shadow:0 0 0 4px #7c4d24,0 0 0 5px #ffe0a3,0 0 0 16px #ffe0a300,0 0 38px #ffc34e}}
+.tracks{width:52px;top:59%;gap:3px;flex-direction:column;pointer-events:none}
+.tracks svg{filter:drop-shadow(0 0 7px #f88a39);color:#ffdda3;width:1.25em;height:1.25em;animation:track 2s both infinite;transform:rotate(-18deg) translateX(-45%);font-size:18px}
+.tracks svg:nth-child(even){transform:rotate(16deg) translateX(45%)}
+.tracks svg:nth-child(2){font-size:21px;animation-delay:-.4s}.tracks svg:nth-child(3){font-size:23px;animation-delay:-.8s}.tracks svg:nth-child(4){font-size:26px;animation-delay:-1.2s}
+@keyframes track{0%,90%,100%{opacity:.12}30%,60%{opacity:1}}
+/* Clues are positioned in the painting's own coordinate system. */
+.caseFile{padding-top:calc(var(--top) + 41px);padding-bottom:max(var(--bottom),2.35dvh);height:100%;min-height:500px}
+.caseArt{position:absolute;left:50%;top:50%;translate:-50% -50%;height:100%;aspect-ratio:941/1672;z-index:0}
+.caseArt img{display:block;width:100%;height:100%;object-fit:cover}
+.caseFile:after{background:linear-gradient(#03061acd,#03061a60 20%,transparent 30% 69%,#10092362 74%,#080619eb 87%,#08051aff)}
+.clue{position:absolute;border-radius:50%;width:49px;height:49px;background:radial-gradient(#fff9cd88,transparent 68%);translate:-50% -50%;color:white;filter:drop-shadow(0 0 8px #c66d25);touch-action:manipulation}
+.clue:after{content:"";position:absolute;inset:8px;border-radius:50%;border:1.5px solid #fff2b6;animation:clue 2.2s infinite}
+.clue svg{width:22px;height:22px;fill:#fff3ac;filter:drop-shadow(0 2px 4px #8a3d0f)}
+@keyframes clue{0%,10%{opacity:.94;scale:.65}85%,100%{opacity:0;scale:1.52}}
+.clue.found{background:#082036cb;border:1px solid #ffda96;scale:.79;color:#ffe395}
+.clue.found:after{display:none}.clue.found svg{fill:none}
+.casePanel p,.evidenceInfo p{font-size:clamp(19px,min(5.45vw,2.91dvh),27px);line-height:1.42;color:#fff4dc}
+.caseActions{min-height:46px;display:flex;align-items:center;justify-content:center}
+.pawCount{display:flex;gap:15px;color:#a18987}
+.pawCount span{display:flex;align-items:center}
+.pawCount .caught{color:#ffcc86;filter:drop-shadow(0 0 5px #e87f27)}
+body:is([data-screen=trial],[data-screen=verdict]) .caseFile:after{background:linear-gradient(#03061aa1,transparent 30% 48%,#08062394 61%,#03061af7 81%)}
+body:is([data-screen=trial],[data-screen=verdict]) .casePanel{margin-bottom:4dvh;gap:3dvh}
+body:is([data-screen=trial],[data-screen=verdict]) .casePanel p{font-size:clamp(21px,min(5.95vw,3.38dvh),31px)}
+@media (min-aspect-ratio:4/5){
+ body[data-screen=station] #horizon{background-position:center 53%;background-size:cover;filter:brightness(.73)}
+ .platform{align-items:flex-end;justify-content:center;padding-inline:6%;gap:6dvh;background:linear-gradient(90deg,#04112ae8,transparent 66%)}
+ .platform .railHead,.boarding{width:min(43vw,480px)}
+ .platform .railHead h2{font-size:min(7.3dvh,6.8vw)}
+ .platform .railHead p{font-size:clamp(18px,2.6vw,28px)}
+ .caseFile{padding:calc(42px + var(--top)) 3% var(--bottom);justify-content:center;gap:4dvh;align-items:flex-start}
+ .caseFile .railHead,.caseFile .casePanel{width:47%}
+ .caseArt{left:25%;mask-image:linear-gradient(to right,transparent,#000 13% 87%,transparent)}
+ .caseFile:after{background:none!important}
+ .casePanel p,.evidenceInfo p{font-size:clamp(20px,2.8vw,32px)}
+ .casePanel{margin:0!important}
+}
+@media (min-aspect-ratio:2/3) and (max-aspect-ratio:1/1){
+ .caseArt{height:103%;mask-image:linear-gradient(to right,transparent,#000 10% 90%,transparent)}
+}
+@media (max-height:660px){
+ .casePanel{gap:6px}
+ .casePanel p,.evidenceInfo p{font-size:18px;line-height:1.29}
+ .railFoot>p,.railHead p{font-size:19px;line-height:1.38}
+ .railHead h2{font-size:34px}
+ .railFoot,.casePanel{gap:10px}
+ .railScene,.platform,.postRide{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ .railScene .cta,.casePanel .cta,.casePanel .secondary{padding:8px 17px 6px;min-height:43px;min-width:106px;font-size:16px}
+ .caseFile{padding-top:calc(35px + var(--top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ .casePanel{gap:5px}
+ .caseActions{min-height:42px}
+}
+
+
+body[data-screen=bridge] .railScene{justify-content:start;padding-bottom:max(env(safe-area-inset-bottom),1dvh);gap:5px}
+body[data-screen=bridge] .railScene:before{background:linear-gradient(#03061add,#05091f84 19%,transparent 28% 52%,#08071c88 59%,#050923ed 72%)}
+.petalDots{display:flex;justify-content:center;gap:3px;z-index:3}
+.petalDots button{width:43px;height:43px;border-radius:50%;color:var(--c);background:#04132a87}
+.petalDots button svg{width:23px;height:23px;opacity:.82}
+.petalDots .lit svg{fill:var(--c);stroke:#fff5d5}
+.petalDots button[aria-current=step]{border:1px solid var(--c);box-shadow:0 0 15px #ffc98344}
+.floatObject{width:min(49vw,33dvh);height:min(49vw,33dvh);top:46.5%;touch-action:none;z-index:2;cursor:grab;border-radius:50%;color:var(--bud)}
+.floatObject .railFlower{width:min(42vw,22dvh);transform:rotate(var(--spin,0rad));filter:drop-shadow(0 0 21px var(--bud))}
+#heartBloom:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:50%;opacity:.65;background:radial-gradient(closest-side,#fff3c85e 5%,transparent 94%)}
+#heartBloom[aria-pressed=false] .railFlower{scale:.66}
+#heartBloom[aria-pressed=false]:after{content:"";position:absolute;right:18%;top:14%;background:#ffebad;clip-path:polygon(50% 0%,58% 40%,92% 50%,58% 59%,50% 100%,42% 59%,5% 50%,42% 40%);width:28px;height:39px;animation:starTwinkle 1.9s ease-in-out infinite}
+@keyframes starTwinkle{50%{scale:.5;opacity:.66}}
+body.railReady .floatObject .railFlower,body.railReady .astrolabe{display:none}
+body[data-screen=bridge] .railFoot{gap:clamp(5px,1dvh,12px)}
+body[data-screen=bridge] .railFoot p{line-height:1.42}
+#gardenMap{font-size:15px;min-height:39px}
+#planet{top:48%;width:35dvh}
+.astrolabe{display:grid;place-items:center;width:23dvh;height:23dvh;rotate:var(--spin,0rad);position:relative;border:2px solid #ffcb7d;box-shadow:inset 0 0 11px #ff9f48,0 0 20px #ff9f48;border-radius:50%;filter:drop-shadow(0 0 15px #ffbc52)}
+.astrolabe:before,.astrolabe:after{content:"";position:absolute;inset:19% -5%;border:1px solid #fff1ad;border-radius:50%;rotate:42deg}
+.astrolabe:after{rotate:-42deg}.astrolabe svg{width:45%;height:45%;fill:#ffeca0}
+body[data-screen=observatory] .railScene:before{background:linear-gradient(#03061ade,#0c092977 21%,transparent 35% 55%,#070925db 72%,#060a22fa)}
+#constellation{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;pointer-events:auto}
+.orbitPick{display:flex;flex-direction:column;gap:3px;color:#ffe2a8;flex:1;min-height:58px;padding:9px 15px 6px;white-space:nowrap;border-radius:18px 18px 50% 50%/18px 18px 3px 3px;background:linear-gradient(180deg,#11193859,#1324438c);border-bottom:1px solid #f2c584ac;font-size:17px}
+.orbitPick svg{fill:#ffcb83;filter:drop-shadow(0 0 5px #ffbe47)}
+.postRide{justify-content:center;gap:clamp(15px,2.8dvh,39px);perspective:1000px}
+.souvenirNote{position:relative;background:#fff1d1 url(paper.webp) 50% 50%/cover;color:#552430;width:min(93vw,496px);padding:clamp(32px,6dvh,58px) clamp(27px,7vw,52px) clamp(21px,4dvh,42px);outline:1px solid #bb8051;outline-offset:-10px;border-radius:6px;box-shadow:0 17px 48px #08031ee3}
+.souvenirNote .storyDate{font-size:16px;display:flex;gap:8px;justify-content:center;align-items:center;color:#76402b}
+.souvenirNote h2{color:#9f334a;font-size:clamp(31px,5dvh,48px);margin:.23em 0 .28em;text-shadow:none}
+.souvenirNote p{font:clamp(20px,2.62dvh,25px)/1.53 Book;text-shadow:none;text-align:right}
+.souvenirNote .dedication{color:#8e2d4c;margin-top:.52em}
+.autograph{font:32px/1.7 Ink;margin-left:auto;display:block;text-align:left}
+.cardFlowers{position:absolute;right:10%;bottom:9%;display:flex}
+.cardFlowers .railFlower{margin-right:-8px;width:min(10vw,5.5dvh)}
+#rideButtons{display:grid;justify-items:center;gap:16px}
+#rideButtons .secondary{min-height:44px;font-size:16px;padding:10px 20px 8px}
+#rideAgain .ghost{padding:2px 12px;min-height:36px}
+@media(max-width:435px){
+ #constellation{width:100%;gap:5px} .orbitPick{font-size:clamp(14px,4vw,16px);padding-inline:5px}
+ #rideButtons .secondary{padding-inline:13px}
+}
+@media(max-height:685px) and (orientation:portrait){
+ .petalDots button{width:38px;height:38px}
+ .railFoot h3{font-size:25px}
+ body[data-screen=bridge] .railFoot p{font-size:18px}
+ body[data-screen=bridge] .railFoot{gap:5px}
+ body[data-screen=bridge] .railScene{gap:0;padding-top:49px}
+ .floatObject{width:24dvh;height:24dvh}
+ #gardenMap{padding:4px 14px 1px;min-height:34px}
+ .souvenirNote{padding:24px 24px 16px}.souvenirNote p{font-size:18px;line-height:1.38}.autograph{font-size:27px}
+ .postRide{padding-top:54px;gap:13px}
+ .storyDate{font-size:14px!important}
+ #rideButtons{gap:11px}
+ #rideButtons button.cta{min-height:42px;padding:8px 20px}
+ .postRoom:has(#rideAgain){gap:10px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .railScene,.caseFile,.platform{padding:17px 14px 12px;min-height:100%}
+ .railScene{display:grid;justify-content:space-between;grid-template-columns:30% 35% 35%;grid-template-rows:55% 45%;align-items:center}
+ .railScene .railHead{grid-column:3;grid-row:1/3}
+ .railScene .railFoot{grid-row:1/3;grid-column:1;align-self:center;gap:9px;padding-top:18px}
+ .railScene .railFoot p,.railScene .railHead p,.caseFile p{font-size:17px;line-height:1.38}
+ .railScene .railHead h2,.caseFile .railHead h2{font-size:30px}
+ .railScene .petalDots{grid-column:3;grid-row:2;align-self:end}
+ .petalDots button{width:31px;height:32px}
+ .railScene .railCenter{grid-column:2;grid-row:1/3}
+ body.onRails .railScene:before{background:linear-gradient(90deg,#050525cf 10%,transparent 42% 60%,#04091bdd 82%)}
+ #gardenMap{min-height:30px;padding:1px 5px}
+ #constellation{display:grid;gap:3px}
+ .orbitPick{flex-direction:row;min-height:34px;font-size:14px;padding:3px 9px;border-radius:10px}
+ .railScene .cta,.railScene .ghost,.casePanel button{padding:9px;font-size:15px}
+ .caseFile,.platform{padding-top:49px}
+ .caseFile .casePanel{gap:9px}.caseActions{gap:8px}
+ body:is([data-screen=trial],[data-screen=verdict]) .casePanel p{font-size:18px}
+ .covers{max-width:90%}
+ .platform{gap:2dvh;padding-inline:4%}
+ .postRide{flex-direction:row}
+ .postRide .souvenirNote{max-width:64vw;padding:20px 24px}
+ .postRide p{font-size:17px;line-height:1.38}
+ .postRide h2{font-size:26px}
+ .autograph{font-size:24px}
+ .groveMap{max-width:40vw}
+ .wishStage{min-height:415px}
+}
+@media(prefers-reduced-motion:reduce){
+ .railScene *,.caseFile *,.postRide *,.platform *{animation:none!important;transition:none!important}
+}
+
+
+/* Keep the engine visible on wide screens and leave the touch targets above the safe area. */
+#scenery{transform:translate(var(--look,0%),var(--tilt,0%)) scale(var(--step,1));transition:none}
+#heartBloom .railFlower{transition:scale .42s cubic-bezier(.3,.7,.36,1.3)}
+@media(min-aspect-ratio:4/5){
+ .platform{align-items:flex-start;background:linear-gradient(270deg,#04112ad9 4%,#04112a9c 28%,transparent 63%)}
+ .platform .railHead,.platform .boarding{width:min(42vw,475px)}
+ body[data-screen=station] #horizon{filter:brightness(.90)}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body[data-screen=bridge] .railScene{padding-bottom:max(20px,env(safe-area-inset-bottom));grid-auto-rows:minmax(0,1fr)}
+ .railScene{grid-template-columns:32% 34% 31%;gap:1%;grid-template-rows:53% 46%}
+ .railScene .petalDots{align-self:center;justify-self:center;max-width:100%;gap:1px}
+ .railScene .petalDots button{height:36px;width:min(5.7vw,37px)}
+ .railScene .railFoot h3{font-size:23px}
+ .railScene .railFoot p{font-size:16px!important}
+ body[data-screen=bridge] .railFoot{padding-top:24px;gap:3px}
+ body[data-screen=bridge] .railFoot .cta{min-width:120px;min-height:37px}
+ .railScene .railFoot small{font-size:14px}
+}
+@media(max-width:350px) and (orientation:portrait){
+ body[data-screen=bridge] .railFoot h3{font-size:24px}
+ body[data-screen=bridge] .railFoot p{font-size:17px}
+ .caseActions{gap:9px}
+ #printHelp{font-size:17px}
+}
+@media(max-height:525px) and (orientation:portrait){
+ body.onRails #main{touch-action:pan-y}
+ .railScene{min-height:500px}
+}
+#shareTicket[hidden]{display:none}
+body[data-screen=printRide] .cardImg{width:auto;max-width:90vw;object-fit:contain;box-shadow:0 10px 35px #010413af}
+@media(prefers-reduced-motion:reduce){#heartBloom .railFlower{transition:none}}
+
+#scenery canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
