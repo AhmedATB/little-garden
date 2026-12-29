@@ -121,7 +121,7 @@ function note(){
  }
 }
 function garden(reset=false){
- if(reset){picked=[];growing=[];angle=0;groveOpened.clear();groveActive=null;groveSecretOpened=false}
+ if(reset){picked=[];growing=[];angle=0;walkSeen.clear();walkIndex=0}
  page('garden','<section class="scene bloomScene"><div class="gardenTop"><h2>اقطفي وردج من السما</h2><p id="instruction">اختاري ثلاث نجوم، وخلّي الباقي عليّ.</p></div><div id="stones">'+choices.map((v,i)=>'<button class="gem" style="color:'+v[1]+'" aria-label="نجمة باللون '+v[3]+'" data-i="'+i+'">'+icon('star')+'</button>').join('')+'</div><div id="bed"><button id="seed" aria-label="اختيار لون عشوائي">'+icon('star')+'</button><canvas id="flowers" aria-label="باقة ورد تدور بالسحب"></canvas></div><div id="gardenMessage" aria-live="polite"></div></section>',note)
  const msg=$('#gardenMessage'),gems=[...document.querySelectorAll('.gem')]
  let chosen=null
@@ -134,9 +134,9 @@ function garden(reset=false){
  $('#instruction').textContent='لفّيها بإصبعج، وكلّ وردة ترجّع لج أمنيتها.'
  $('.gardenTop h2').textContent='باقتج يا زينب'
  for(const g of gems)if(!g.classList.contains('chosen')){g.disabled=true;g.style.opacity=.28}
- msg.insertAdjacentHTML('beforeend','<div class="row">'+btn('بعد أكو ورد','next','flower')+btn('أغيّر الورد','redo','flower','ghost')+'</div>')
- $('#next').onclick=()=>change(grove);$('#redo').onclick=()=>garden(true)
- let img=new Image();img.src=portrait()
+ msg.insertAdjacentHTML('beforeend','<div class="row">'+btn('بقت أمنيتج','next','star')+btn('أغيّر الورد','redo','flower','ghost')+'</div>')
+ $('#next').onclick=()=>change(()=>walk(0));$('#redo').onclick=()=>garden(true)
+ let img=new Image();img.src=portrait();preloadWalk()
  }
  msg.innerHTML='<p id="petalWish">المسي نجمة أو اسحبيها للبحيرة</p>'
  function choose(i,animate=true,sx,sy){
@@ -181,118 +181,68 @@ function garden(reset=false){
  if(picked[k]!=null){memory(picked[k]);sprinkle(x0,y0,20,85,choices[chosen][1])}
  })
 }
-// A slower, self-paced walk after the personalised bouquet. Each flower
-// is an independent little discovery, and the cake is never locked.
-const groveWishes=[
- {title:'راحة البال',icon:'moon',color:'#e4c8ff',tile:2,text:'يا رب بهالسنة تگدرين ترتاحين من دون ما تحسين إنج لازم تبرّرين هالراحة لأي أحد.'},
- {title:'فضول حلو',icon:'star',color:'#95dcea',tile:4,text:'أتمنّالج تكتشفين شي جديد تحبّيه، بس لأنج تحبّيه، مو لأن أحد طلبه منج.'},
- {title:'خطوة جريئة',icon:'sun',color:'#ffc58c',tile:0,text:'كل مرّة تحتارين گدّام باب جديد، يا رب تلگين الشجاعة اللي تكفي حتى تفتحينه.'},
- {title:'نجاح يشبهج',icon:'scales',color:'#ff9fbc',tile:1,text:'أتمنّالج يوم تلتفتين لطريقج وتگولين: فعلاً تعبت، بس وصلت للمكان اللي أريده.'},
- {title:'تفاصيل صغيرة',icon:'flower',color:'#ffe5b0',tile:3,text:'أتمنّالج أيام بيها ورد، وشي دافي تشربينه، ووقت هادي إلج وحدج وسط كل الزحمة.'}
+// A full-screen walk to the cake, with a single, generous touch target at
+// each scene. Each stop is a small moment, never a locked mini-game.
+const walkStops=[
+ {title:'باب على سنة جديدة',lead:'المسي الباب، وخليها أول خطوة بهالرحلة.',action:'افتحي الباب',next:'نمشي للجسر',wishTitle:'للأشياء اللي تشبهج',wish:'أتمنّالج كل باب ينفتح بهالسنة يودّيج للشي اللي إنتِ تريدينه، مو الشي اللي ينتظره منج غيرج.',icon:'flower',color:'#ffce95'},
+ {title:'نعبر هالجسر سوه',lead:'اسحبي الضو للضفّة الثانية، أو المسِيه.',action:'خلّينا نعبر',next:'نكمل للنافورة',wishTitle:'لخطواتج الشجاعة',wish:'يا رب من تمرّين بأيام ثقيلة، تلگين بعدها طريق أخفّ، وتفتخرين بالشجاعة اللي مشيتي بيها.',icon:'star',color:'#a5dce8'},
+ {title:'مكان هادي إلج',lead:'المسي الماي، وخذي لحظة بس إلج.',action:'المسي الماي',next:'نروح للكيكة',wishTitle:'وأمنية من گلبي',wish:'أتمنّالج تتعاملين ويه نفسج بنفس الطيبة اللي تعاملين بيها الناس. تستاهلين كل شي حلو.',icon:'heart',color:'#ffc6b1'}
 ]
-const groveOpened=new Set()
-let groveActive=null,groveSecretOpened=false
-const groveDigits=n=>String(n).replace(/[0-9]/g,c=>'٠١٢٣٤٥٦٧٨٩'[Number(c)])
-function groveBud(){
- return '<svg class="groveBud" viewBox="0 0 64 64" aria-hidden="true"><path class="budStem" d="M32 55V39M32 49Q18 52 15 41Q26 39 32 49M32 44Q43 46 50 33Q38 33 32 44"/><path class="budShell" d="M32 40C11 32 14 20 17 18Q29 18 32 32Q35 18 47 18C51 29 45 37 32 40Z"/><path class="budHeart" d="M32 37C21 24 24 15 32 9C40 15 43 24 32 37Z"/><path class="budGlint" d="M32 9L32 4M12 17L8 14M52 17L56 14"/></svg>'
+const walkSeen=new Set()
+let walkIndex=0,walkPreloaded=false
+function preloadWalk(){
+ if(walkPreloaded)return;walkPreloaded=true
+ for(const file of ['grove','bridge','fountain']){const img=new Image();img.src=file+'.webp'}
 }
-function grove(){
- const bloomButtons=groveWishes.map((w,i)=>'<button class="groveBloom" type="button" data-bloom="'+i+'" style="--bloom:'+w.color+';--bx:'+((w.tile%3)*50)+'%;--by:'+(w.tile>2?100:0)+'%" aria-label="افتحي وردة '+w.title+'" aria-controls="groveWish" aria-pressed="false"><span class="groveDisc" aria-hidden="true">'+groveBud()+'<span class="grovePetals"></span><span class="groveMark">'+icon('check')+'</span></span><span class="groveTag">'+w.title+'</span></button>').join('')
- page('grove','<section class="groveScene"><header class="groveHead"><div class="groveEyebrow">'+icon('flower')+' ممشى الأمنيات '+icon('flower')+'</div><h2>من وردة لوردة</h2><p>كل وردة إلها حچي، افتحي اللي يناديج.</p></header><div class="groveMap" id="groveMap"><svg class="groveVines" viewBox="0 0 400 270" preserveAspectRatio="none" aria-hidden="true"><g class="groveThreads"><path data-vine="0" d="M200 143C117 147 100 123 72 65"/><path data-vine="1" d="M200 143C198 107 209 85 200 54"/><path data-vine="2" d="M200 143C281 147 300 123 328 65"/><path data-vine="3" d="M200 143C168 151 159 183 116 194"/><path data-vine="4" d="M200 143C231 151 242 183 284 194"/></g><g class="groveLeaves"><path d="M111 113Q79 99 92 91Q110 94 111 113M146 140Q126 119 137 115Q153 123 146 140M195 100Q176 85 185 79Q200 85 195 100M289 113Q321 99 308 91Q290 94 289 113M254 140Q274 119 263 115Q247 123 254 140M164 171Q143 158 140 168Q148 181 164 171M236 171Q257 158 260 168Q252 181 236 171"/></g><g class="groveVineStars"><circle cx="101" cy="130" r="2"/><circle cx="153" cy="82" r="1.5"/><circle cx="247" cy="82" r="1.5"/><circle cx="299" cy="130" r="2"/><circle cx="199" cy="223" r="2"/></g></svg>'+bloomButtons+'<div class="groveProgress" id="groveProgress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="الوردات المفتوحة"><svg viewBox="0 0 58 58" aria-hidden="true"><circle class="groveRingTrack" cx="29" cy="29" r="25"/><circle class="groveRingFill" id="groveRingFill" pathLength="100" cx="29" cy="29" r="25" stroke-dasharray="0 100"/></svg><span id="groveCount" aria-hidden="true">٠/٥</span></div><button class="groveSecret" id="groveSecret" type="button" aria-label="افتحي آخر أمنية" aria-controls="groveWish" aria-pressed="false" hidden>'+icon('star')+'</button></div><article class="groveWish" id="groveWish" aria-live="polite" aria-atomic="true"><div class="groveWishIcon" id="groveWishIcon">'+icon('flower')+'</div><h3 id="groveWishTitle">خلي الورد يحچي</h3><p id="groveWishText">خذي وقتج. كلّهن يتفتّحن بلمسة، وكل وحدة تخبّي إلج شي حلو.</p><button id="groveReturnMap" class="groveReturnMap" type="button" aria-label="الرجوع إلى الوردات" hidden>'+icon('flower')+'أرجع للورد</button></article><footer class="groveFoot">'+btn('نكمل للكيكة','groveContinue','star')+'<p id="groveFootnote">براحتج؛ تكدرين تكمّلين بأي وقت.</p></footer></section>',()=>garden())
- const flowers=[...main.querySelectorAll('.groveBloom')],panel=$('#groveWish'),map=$('#groveMap')
- const progress=$('#groveProgress'),ring=$('#groveRingFill'),secret=$('#groveSecret'),returnMap=$('#groveReturnMap')
- const vines=[...map.querySelectorAll('[data-vine]')]
- // Scroll only the stage, and only when the selected wish would be clipped.
- // Do not move focus away from the bloom the visitor just opened.
- function showWishWhenNeeded(){
-  const screen=main.getBoundingClientRect()
-  if(panel.getBoundingClientRect().bottom<=screen.bottom-8)return
-  returnMap.hidden=false
-  const bottom=panel.getBoundingClientRect().bottom
-  main.scrollBy({top:Math.max(0,bottom-screen.bottom+12),behavior:reduce?'auto':'smooth'})
- }
- returnMap.onclick=()=>{
-  returnMap.hidden=true
-  const screen=main.getBoundingClientRect(),r=map.getBoundingClientRect()
-  main.scrollTo({top:Math.max(0,main.scrollTop+r.top-screen.top-52),behavior:reduce?'auto':'smooth'})
- }
- function updateProgress(){
-  const n=groveOpened.size
-  ring.setAttribute('stroke-dasharray',(n*20)+' 100')
-  progress.setAttribute('aria-valuenow',String(n))
-  $('#groveCount').textContent=groveDigits(n)+'/٥'
-  const all=n===groveWishes.length
-  map.classList.toggle('groveComplete',all)
-  map.classList.toggle('groveBlessed',groveSecretOpened)
-  secret.hidden=!all
-  secret.setAttribute('aria-pressed',String(groveActive==='secret'))
-  vines.forEach((v,i)=>v.classList.toggle('litVine',groveOpened.has(i)))
-  $('#groveFootnote').textContent=all?(groveSecretOpened?'كل وردة دعوة إلج… هسّه نروح للكيكة؟':'تفتّحت الحديقة كلها! المسِي النجمة بالنص.'):'براحتج؛ تكدرين تكمّلين بأي وقت.'
- }
- function refreshBlooms(){
-  flowers.forEach((item,k)=>{
-   const seen=groveOpened.has(k),selected=k===groveActive
-   item.classList.toggle('isBlooming',seen)
-   item.classList.toggle('isCurrent',selected)
-   item.setAttribute('aria-pressed',String(selected))
-   item.setAttribute('aria-label',(seen?'وردة ':'افتحي وردة ')+groveWishes[k].title+(seen?'، مفتوحة':''))
-  })
- }
- function reveal(i,animate=true){
-  if(busy)return
-  const w=groveWishes[i],b=flowers[i],fresh=!groveOpened.has(i)
-  groveOpened.add(i);groveActive=i
-  refreshBlooms()
-  panel.style.setProperty('--wishColor',w.color)
-  $('#groveWishIcon').innerHTML=icon(w.icon)
-  $('#groveWishTitle').textContent=w.title
-  $('#groveWishText').textContent=w.text
-  updateProgress()
-  if(animate){
-   showWishWhenNeeded()
+const walkDigits='١٢٣'
+function walkArt(i){
+ if(i===0)return '<svg class="walkEmblem" viewBox="0 0 220 230" aria-hidden="true"><defs><linearGradient id="doorGold"><stop stop-color="#a96e46"/><stop offset=".52" stop-color="#fff3b9"/><stop offset="1" stop-color="#e5a05e"/></linearGradient></defs><g fill="none" stroke="url(#doorGold)" stroke-linecap="round" stroke-linejoin="round"><path d="M25 208V101Q25 27 110 13Q195 27 195 101V208Z" stroke-width="3"/><path d="M33 204V101Q33 35 110 23Q187 35 187 101V204Z" stroke-width="1.1"/><path d="M44 197V103Q44 45 110 35Q176 45 176 103V197Z" fill="#141431" fill-opacity=".75" stroke-width="2.1"/><path d="M110 35V197M44 111H176M44 183H176" stroke-width="1.6"/><path d="M58 178V119H97V178ZM123 119H162V178H123Z" stroke-width="1.15"/><path d="M59 102Q68 67 96 56Q95 84 88 102M161 102Q152 67 124 56Q125 84 132 102" stroke-width="1.2"/><path d="M62 92Q78 93 76 73M158 92Q142 93 144 73M74 137Q87 143 76 156Q79 170 93 168M146 137Q133 143 144 156Q141 170 127 168" stroke-width="1.3"/><path d="M25 208H195M14 216H206" stroke-width="2.3"/><circle cx="110" cy="139" r="16" fill="#291e42" stroke-width="2"/><path d="M110 129L113 136L120 139L113 142L110 149L107 142L100 139L107 136Z" fill="#fff0b3" stroke="none"/><path d="M110 6L113 14L121 17L113 20L110 28L107 20L99 17L107 14Z" fill="#fff1b2" stroke="none"/></g></svg>'
+ if(i===1)return '<svg class="walkEmblem walkBridgeArt" viewBox="0 0 220 230" aria-hidden="true"><defs><linearGradient id="bridgeGold"><stop stop-color="#78c7df"/><stop offset=".48" stop-color="#fff1bd"/><stop offset="1" stop-color="#e4ac70"/></linearGradient></defs><g fill="none" stroke="url(#bridgeGold)" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="110" cy="188" rx="92" ry="32" stroke-opacity=".42"/><ellipse cx="110" cy="174" rx="68" ry="23" stroke-opacity=".55"/><ellipse cx="110" cy="161" rx="46" ry="15" stroke-opacity=".6"/><path d="M16 171Q110 43 204 171" stroke-width="3.2"/><path d="M17 181Q110 58 203 181M17 171V181M203 171V181" stroke-width="1.8"/><path d="M25 174V146M42 151V119M61 132V99M80 118V85M99 111V78M121 111V78M140 118V85M159 132V99M178 151V119M195 174V146" stroke-width="2"/><path d="M25 146Q110 40 195 146M25 152Q110 47 195 152" stroke-width="1.8"/><circle cx="25" cy="140" r="4" fill="#ffedb5"/><circle cx="195" cy="140" r="4" fill="#ffedb5"/><circle cx="99" cy="72" r="3" fill="#fff4c0"/><circle cx="121" cy="72" r="3" fill="#fff4c0"/><path d="M110 24L115 39L130 44L115 49L110 64L105 49L90 44L105 39Z" fill="#fff1b2" stroke="none"/></g></svg>'
+ return '<svg class="walkEmblem walkWaterArt" viewBox="0 0 220 230" aria-hidden="true"><defs><linearGradient id="waterGold"><stop stop-color="#aa9ae2"/><stop offset=".48" stop-color="#fff1bd"/><stop offset="1" stop-color="#e7ad75"/></linearGradient></defs><g fill="none" stroke="url(#waterGold)" stroke-linecap="round"><ellipse cx="110" cy="161" rx="90" ry="32" stroke-width="1.2" opacity=".55"/><ellipse cx="110" cy="161" rx="70" ry="24" stroke-width="2" opacity=".85"/><ellipse cx="110" cy="161" rx="49" ry="17" stroke-width="2" opacity=".95"/><ellipse cx="110" cy="161" rx="29" ry="9" fill="#ede4b928" stroke-width="1.6"/><path d="M110 40Q102 70 84 92Q69 113 81 131Q91 145 110 145Q129 145 139 131Q151 113 136 92Q118 70 110 40Z" stroke-width="2.4" fill="#f2dc9e38"/><path d="M99 106Q91 119 101 127M110 40V26M62 88L51 82M158 88L169 82" stroke-width="1.7"/><path d="M110 11L114 22L125 26L114 30L110 41L106 30L95 26L106 22Z" fill="#fff1b2" stroke="none"/><circle cx="50" cy="87" r="3" fill="#ffe6ab" stroke="none"/><circle cx="170" cy="87" r="3" fill="#ffe6ab" stroke="none"/></g></svg>'
+}
+function walk(i=walkIndex){
+ walkIndex=Math.max(0,Math.min(walkStops.length-1,i))
+ const s=walkStops[walkIndex],step=walkIndex
+ preloadWalk()
+ document.body.dataset.walkStep=String(step)
+ page('walk','<section class="walkScene" data-walk="'+step+'" style="--walkGold:'+s.color+'"><header class="walkHead"><div class="walkKicker">'+icon('star')+' رحلة صغيرة · '+walkDigits[step]+' من ٣ '+icon('star')+'</div><h2>'+s.title+'</h2><p id="walkLead">'+s.lead+'</p></header><div class="walkCenter"><button type="button" class="walkHero" id="walkReveal" aria-label="'+s.action+'" aria-controls="walkMessage"><span class="walkHalo" aria-hidden="true"></span>'+walkArt(step)+'<span class="walkTouch">'+s.action+'</span></button><article class="walkMessage" id="walkMessage" aria-live="polite" tabindex="-1" hidden><div class="walkBlessing">'+icon(s.icon)+'</div><h3>'+s.wishTitle+'</h3><div class="walkLine" aria-hidden="true">'+icon('star')+'</div><p>'+s.wish+'</p></article></div><footer class="walkFoot">'+btn(s.next,'walkNext','star')+'<button type="button" class="ghost walkSkip" id="walkSkip">إذا تحبّين، نكمل للكيكة</button></footer></section>',step?()=>walk(step-1):()=>garden())
+ const reveal=$('#walkReveal'),msg=$('#walkMessage'),next=$('#walkNext'),skip=$('#walkSkip'),scene=$('.walkScene'),lead=$('#walkLead')
+ function open(animated,keyboard=false){
+  if(busy||reveal.hidden)return
+  const fresh=!walkSeen.has(step)
+  walkSeen.add(step)
+  const r=reveal.getBoundingClientRect()
+  reveal.hidden=true;msg.hidden=false;next.hidden=false
+  scene.classList.add('walkOpened')
+  lead.textContent=step===2?'آخر محطة قبل الكيكة.':'خذي وقتج، نكمّل من تكونين جاهزة.'
+  if(step===walkStops.length-1)skip.hidden=true
+  if(keyboard)msg.focus({preventScroll:true})
+  if(animated&&fresh){
    hush('paper')
    if(!reduce){
-    panel.getAnimations().forEach(a=>a.cancel())
-    panel.animate([{opacity:.53,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'})
-    if(fresh){
-     const r=b.querySelector('.groveDisc').getBoundingClientRect()
-     sprinkle(r.x+r.width/2,r.y+r.height/2,27,72,w.color)
-     b.querySelector('.grovePetals').animate([{opacity:0,scale:.42,rotate:'-12deg'},{opacity:1,scale:1.12,rotate:'3deg',offset:.78},{opacity:1,scale:1,rotate:'0deg'}],{duration:650,easing:'cubic-bezier(.19,.72,.32,1)'})
-     if(groveOpened.size===groveWishes.length){
-      const r=map.getBoundingClientRect()
-      later(()=>shower(r.x+r.width/2,r.y+r.height*.67),120)
-     }
-    }
+    sprinkle(r.x+r.width/2,r.y+r.height/2,75,128,s.color)
+    if(step===0||step===2)shower(r.x+r.width/2,r.y+r.height/2)
+    msg.animate([{opacity:0,transform:'translateY(15px) scale(.97)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.22,.7,.2,1)'})
    }
+   // Should a tiny in-app viewport crop the wish, reveal it without shifting
+   // keyboard focus or scrolling the browser document itself.
+   const area=main.getBoundingClientRect(),box=msg.getBoundingClientRect()
+   if(box.bottom>area.bottom-12)main.scrollBy({top:box.bottom-area.bottom+12,behavior:reduce?'auto':'smooth'})
   }
  }
- function revealSecret(animate=true){
-  if(busy||groveOpened.size!==groveWishes.length)return
-  const fresh=!groveSecretOpened
-  groveSecretOpened=true;groveActive='secret'
-  refreshBlooms()
-  panel.style.setProperty('--wishColor','#ffe3aa')
-  $('#groveWishIcon').innerHTML=icon('heart')
-  $('#groveWishTitle').textContent='وأمنية أخيرة'
-  $('#groveWishText').textContent='إذا نسيتي باقي الحچي، تذكّري بس هالشغلة: أتمنّالج تعاملين نفسج بنفس الطيبة اللي تعاملين بيها الناس. تستاهلين هالورد وأكثر.'
-  updateProgress()
-  if(animate){
-   showWishWhenNeeded()
-   hush('paper')
-   if(!reduce){
-    const r=secret.getBoundingClientRect()
-    if(fresh){sprinkle(r.x+r.width/2,r.y+r.height/2,70,155,'#ffdf9e');shower(r.x+r.width/2,r.y+r.height/2)}
-    panel.getAnimations().forEach(a=>a.cancel())
-    panel.animate([{opacity:.45,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:510,easing:'ease-out'})
-   }
-  }
+ next.hidden=true
+ reveal.onclick=e=>open(true,e.detail===0)
+ if(step===1){
+  // A real crossing gesture as well as a standard accessible button.
+  // A tap is always enough; no precise drag is required.
+  let origin=null
+  reveal.addEventListener('pointerdown',e=>{if(e.isPrimary){origin=[e.clientX,e.clientY];try{reveal.setPointerCapture(e.pointerId)}catch{}}})
+  reveal.addEventListener('pointerup',e=>{if(origin&&Math.abs(e.clientX-origin[0])>=34)open(true);origin=null})
+  reveal.addEventListener('pointercancel',()=>{origin=null})
  }
- flowers.forEach((b,i)=>{b.onclick=()=>reveal(i)})
- secret.onclick=()=>revealSecret()
- refreshBlooms();updateProgress()
- if(groveActive==='secret')revealSecret(false)
- else if(groveActive!==null)reveal(groveActive,false)
- $('#groveContinue').onclick=()=>change(cake,true)
+ skip.onclick=()=>change(cake,true)
+ next.onclick=()=>change(step===walkStops.length-1?cake:()=>walk(step+1),true)
+ if(walkSeen.has(step))open(false)
 }
 function stopMic(){
  ++micAttempt
@@ -326,7 +276,7 @@ function blowDetector(){
  }
 }
 function cake(){
- page('cake','<section class="scene"><div><h2>غمّضي عيونج وتمنّي</h2><p>ما راح أسألج شنو هي. بس يا رب تصير.</p></div><button class="cakeBox" aria-label="إطفاء الشموع باللمس"><img src="cake2.webp" alt="كيكة ورد وتوت بثلاث شمعات">'+[38.8,50,60.9].map((x,i)=>'<span class="flame" style="left:'+x+'%;top:'+(i===1?2.35:3.1)+'%;animation-delay:-'+(i*.29)+'s"></span>').join('')+'</button><div><div class="row">'+btn('أنفخ بالمايك','mic','mic')+btn('أطفيها بلمسة','touch',null,'secondary')+'</div><div id="micStatus" role="status">الصوت يبقى بجهازج وما ينحفظ.</div></div></section>',grove)
+ page('cake','<section class="scene"><div><h2>غمّضي عيونج وتمنّي</h2><p>ما راح أسألج شنو هي. بس يا رب تصير.</p></div><button class="cakeBox" aria-label="إطفاء الشموع باللمس"><img src="cake2.webp" alt="كيكة ورد وتوت بثلاث شمعات">'+[38.8,50,60.9].map((x,i)=>'<span class="flame" style="left:'+x+'%;top:'+(i===1?2.35:3.1)+'%;animation-delay:-'+(i*.29)+'s"></span>').join('')+'</button><div><div class="row">'+btn('أنفخ بالمايك','mic','mic')+btn('أطفيها بلمسة','touch',null,'secondary')+'</div><div id="micStatus" role="status">الصوت يبقى بجهازج وما ينحفظ.</div></div></section>',()=>walk(walkIndex))
  let done=false
  function extinguish(){
  if(done)return;done=true;stopMic();
