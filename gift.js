@@ -7,6 +7,9 @@ const wax=what=>'<span class="wax" aria-hidden="true">'+icon(what)+'</span>'
 const portrait=()=>'Zainab-'+picked.join('')+'.jpg'
 const stash='zainab.souvenir.v3'
 let version=0,muted=false,busy=false,delays=[],stream=null,ctx=null,check=null,playing=false,fx,prevSet
+const soundKey='zainab.sound.v1'
+let soundAttempt=0,micAttempt=0,micTimeout=0
+try{muted=localStorage.getItem(soundKey)==='muted'}catch{}
 function readSet(){
  try{let v=localStorage.getItem(stash)
  if(/^[0-4]{3}$/.test(v)&&new Set(v).size===3)return [...v].map(Number)
@@ -19,15 +22,26 @@ function remember(){
 prevSet=readSet()
 score.volume=.51;purr.volume=.72
 function displayAudio(on){
- playing=on;sound.title=on?'إيقاف الصوت':'تشغيل الصوت'
- sound.setAttribute('aria-label',sound.title);sound.setAttribute('aria-pressed',String(on));$('.bars').classList.toggle('playing',on)
+ playing=on
+ const enabled=!muted
+ sound.title=enabled?'إيقاف الصوت':'تشغيل الصوت'
+ sound.setAttribute('aria-label',sound.title)
+ sound.setAttribute('aria-pressed',String(enabled))
+ sound.dataset.enabled=String(enabled)
+ $('.soundLabel').textContent=enabled?(on?'الصوت شغّال':'الصوت مفعّل'):'الصوت مكتوم'
+ $('.bars').classList.toggle('playing',on)
 }
 function setSound(on){
- displayAudio(on)
- if(!on){score.pause();purr.pause();midnightTrack.pause();return}
+ const attempt=++soundAttempt
+ if(!on||muted){score.pause();purr.pause();midnightTrack.pause();displayAudio(false);return}
  if(document.body.dataset.screen==='eve' && openingInProgress && !midnightTrack.ended)midnightTrack.play().catch(()=>{})
- score.play().catch(()=>{if(playing&&!document.hidden)displayAudio(false)})
- try{fx??=new (window.AudioContext||window.webkitAudioContext)();fx.resume().catch(()=>{})}catch{}
+ displayAudio(!score.paused)
+ score.play().then(()=>{if(attempt===soundAttempt&&!muted)displayAudio(true)}).catch(()=>{if(attempt===soundAttempt)displayAudio(false)})
+ // Most browsers require an actual user gesture before a Web Audio context.
+ if(fx||navigator.userActivation?.isActive){try{fx??=new (window.AudioContext||window.webkitAudioContext)();fx.resume().catch(()=>{})}catch{}}
+}
+function unlockSound(e){
+ if(!muted&&(!playing||!fx)&&!e.target.closest?.('#sound'))setSound(true)
 }
 function meow(){if(!playing)return;purr.currentTime=0;purr.play().catch(()=>{})}
 function hush(kind){
@@ -44,7 +58,12 @@ function hush(kind){
  env.gain.exponentialRampToValueAtTime(.0001,at+len*.97)
  src.connect(filter);filter.connect(env);env.connect(fx.destination);src.start()
 }
-sound.onclick=()=>{muted=playing;setSound(!playing)}
+sound.onclick=()=>{
+ muted=!muted
+ try{localStorage.setItem(soundKey,muted?'muted':'enabled')}catch{}
+ setSound(!muted)
+}
+document.addEventListener('click',unlockSound,true)
 function later(fn,ms){delays.push(setTimeout(fn,reduce?Math.min(70,ms):ms))}
 function leave(){
  version++;busy=false;main.inert=false;stopMic();delays.forEach(clearTimeout);delays=[];cancelAnimationFrame(gardenFrame)
@@ -163,7 +182,35 @@ function garden(reset=false){
  })
 }
 function stopMic(){
- clearInterval(check);stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close().catch(()=>{});ctx=null;score.volume=.51
+ ++micAttempt
+ clearInterval(check);check=null
+ clearTimeout(micTimeout);micTimeout=0
+ stream?.getTracks().forEach(t=>t.stop());stream=null
+ if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{})
+ ctx=null;score.volume=.51
+}
+// Detect sustained breath, not just a fixed, loud amplitude. Calibrate against
+// the device and its surrounding noise, then accept a gentle sustained blow.
+function blowDetector(){
+ let floor=0,hits=0,calibrating=[],samples=0
+ return(data)=>{
+  let mean=0
+  for(const value of data)mean+=value
+  mean/=data.length
+  let energy=0,peak=0
+  for(const value of data){const x=value-mean;energy+=x*x;peak=Math.max(peak,Math.abs(x))}
+  const rms=Math.sqrt(energy/data.length)
+  if(samples++<7){
+   calibrating.push(rms)
+   floor=calibrating.slice().sort((a,b)=>a-b)[Math.floor(calibrating.length*.5)]
+   return {ready:false,blow:false,rms,threshold:0}
+  }
+  const threshold=Math.max(.008,Math.min(.070,floor*2.35+.005))
+  const energetic=rms>=threshold&&peak>=threshold*1.35
+  if(energetic)hits+=1
+  else {hits=Math.max(0,hits-1);floor=floor*.98+Math.min(rms,threshold)*.02}
+  return {ready:true,blow:hits>=4,rms,threshold}
+ }
 }
 function cake(){
  page('cake','<section class="scene"><div><h2>غمّضي عيونج وتمنّي</h2><p>ما راح أسألج شنو هي. بس يا رب تصير.</p></div><button class="cakeBox" aria-label="إطفاء الشموع باللمس"><img src="cake2.webp" alt="كيكة ورد وتوت بثلاث شمعات">'+[38.8,50,60.9].map((x,i)=>'<span class="flame" style="left:'+x+'%;top:'+(i===1?2.35:3.1)+'%;animation-delay:-'+(i*.29)+'s"></span>').join('')+'</button><div><div class="row">'+btn('أنفخ بالمايك','mic','mic')+btn('أطفيها بلمسة','touch',null,'secondary')+'</div><div id="micStatus" role="status">الصوت يبقى بجهازج وما ينحفظ.</div></div></section>',()=>garden())
@@ -176,21 +223,50 @@ function cake(){
  }
  $('#touch').onclick=$('.cakeBox').onclick=extinguish
  let id=version
- function fallback(){stopMic();$('#micStatus').textContent='ما وصلني النفخ. جرّبي مرّة ثانية أو المسِي الكيكة.';$('#mic').disabled=false}
+ function fallback(message='ما وصلني النفخ. جرّبي مرّة ثانية أو المسِي الكيكة.'){
+  if(id!==version||done)return
+  stopMic();$('#micStatus').textContent=message;$('#mic').disabled=false
+ }
  $('#mic').onclick=async()=>{
- $('#mic').disabled=true;$('#micStatus').textContent='اسمحي للمايك وبعدين انفخي باتجاه التلفون.';score.volume=.045
- try{
- ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{})
- let s=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,autoGainControl:false,echoCancellation:true}})
- if(id!==version||done||!ctx){s.getTracks().forEach(t=>t.stop());return}
- stream=s;let a=ctx.createAnalyser();a.fftSize=1024;ctx.createMediaStreamSource(s).connect(a)
- let data=new Uint8Array(1024),hits=0,n=0
- $('#micStatus').textContent='انفخي هسّه…'
- check=setInterval(()=>{
- a.getByteTimeDomainData(data);let energy=data.reduce((v,x)=>v+(x-128)**2,0)/data.length
- hits=energy>46?hits+1:Math.max(0,hits-1);if(hits>=5)extinguish();else if(++n>235)fallback()
- },55)
- }catch{if(id===version&&!done)fallback()}}
+  if(done||id!==version)return
+  if(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)){
+   fallback('المايك مو متاح هنا. المسِي الكيكة أو اختاري إطفاءها بلمسة.')
+   return
+  }
+  stopMic();const attempt=micAttempt
+  const current=()=>id===version&&!done&&attempt===micAttempt
+  $('#mic').disabled=true;$('#micStatus').textContent='اسمحي للمايك، أو المسِي الكيكة إذا ما اشتغل.';score.volume=.025
+  micTimeout=setTimeout(()=>{if(current())fallback()},18000)
+  let audio
+  try{
+   audio=new (window.AudioContext||window.webkitAudioContext)();ctx=audio
+   // Request resume while still inside the user's click activation.
+   const resume=audio.resume().catch(()=>{})
+   const s=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:{ideal:false},autoGainControl:{ideal:false},echoCancellation:{ideal:false}}})
+   if(!current()||ctx!==audio){s.getTracks().forEach(t=>t.stop());return}
+   stream=s
+   await resume
+   if(!current())return
+   if(audio.state!=='running')await audio.resume()
+   if(!current())return
+   clearTimeout(micTimeout);micTimeout=0
+   const a=audio.createAnalyser();a.fftSize=2048
+   const source=audio.createMediaStreamSource(s),silent=audio.createGain()
+   silent.gain.value=0;source.connect(a);a.connect(silent);silent.connect(audio.destination)
+   const floatData=new Float32Array(a.fftSize),byteData=new Uint8Array(a.fftSize),detect=blowDetector()
+   let ready=false,started=performance.now()
+   $('#micStatus').textContent='لحظة، دا أسمع الهدوء…'
+   check=setInterval(()=>{
+    if(!current())return
+    if(typeof a.getFloatTimeDomainData==='function')a.getFloatTimeDomainData(floatData)
+    else {a.getByteTimeDomainData(byteData);for(let i=0;i<byteData.length;i++)floatData[i]=(byteData[i]-128)/128}
+    const result=detect(floatData)
+    if(result.ready&&!ready){ready=true;$('#micStatus').textContent='انفخي هسّه، نفخة خفيفة تكفي…'}
+    if(result.blow)extinguish()
+    else if(performance.now()-started>14000)fallback()
+   },48)
+  }catch{if(current())fallback('ما قدرنا نستخدم المايك. اختاري إطفاءها بلمسة.')}
+ }
 }
 // The inline lantern is immediately usable. Only insert the detailed art after it decodes.
 const lampArt=new Image()
@@ -322,8 +398,9 @@ function card(){
 }
 window.addEventListener('pagehide',stopMic)
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){if(stream||ctx){stopMic();version++;if($('#mic')){$('#mic').disabled=false;$('#micStatus').textContent='إذا تحبّين، شغّلي المايك مرّة ثانية.'}}score.pause();purr.pause();midnightTrack.pause()}
- else if(playing)setSound(true)
+ if(document.hidden){if(stream||ctx){stopMic();if($('#mic')){$('#mic').disabled=false;$('#micStatus').textContent='إذا تحبّين، شغّلي المايك مرّة ثانية.'}}setSound(false)}
+ else if(!muted)setSound(true)
 })
 prologue()
+displayAudio(false);if(!muted)setSound(true)
 window.addEventListener('load',()=>{for(let src of ['paper','cake2','happy','sunrise']){let img=new Image;img.src=src+'.webp'}})

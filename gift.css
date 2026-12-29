@@ -3,8 +3,11 @@
 @font-face{font-family:Type;src:url(tajawal-arabic-500-normal.woff2)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--milk:#fff5de;--gold:#ffdc9e;--navy:#070e32;--rim:rgba(255,221,173,.5);--top:max(19px,env(safe-area-inset-top));--bottom:max(18px,env(safe-area-inset-bottom));--edge:clamp(17px,3vw,50px)}
-html,body{margin:0;color:var(--milk);background:#050c2c;width:100%;height:100%;overscroll-behavior:none}
-body{font:clamp(17px,2.4vh,22px)/1.75 Type,Tahoma,sans-serif;text-align:center;overflow:hidden;user-select:none}
+/* The animated layers may be larger than the screen during transitions.
+   Keep them inside a non-scrolling viewport; only #main may scroll. */
+html,body{margin:0;padding:0;color:var(--milk);background:#050c2c;width:100%;height:100%;overscroll-behavior:none;overflow:hidden}
+html{position:fixed;inset:0}
+body{position:fixed;inset:0 auto auto 0;width:100%;height:100vh;height:100dvh;max-width:100%;contain:layout paint;overflow:hidden;overflow:clip;font:clamp(17px,2.4vh,22px)/1.75 Type,Tahoma,sans-serif;text-align:center;user-select:none}
 svg{width:1.22em;height:1.22em;stroke-width:1.5;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none;flex-shrink:0}
 button,a{display:inline-flex;justify-content:center;align-items:center;gap:.6em;color:inherit;font:inherit;cursor:pointer;padding:0;background:none;border:none;touch-action:manipulation;transition:background .3s,box-shadow .3s,transform .25s;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid #ffda9a;outline-offset:5px}
@@ -336,3 +339,12 @@ body[data-screen=letter] .sheet p,.littleNote p,.petition p{font-size:17px;line-
 .printPage .cta,.printPage .secondary{min-height:42px}
 .printPage .tools{margin-top:-3px}
 }
+
+/* The sound button reports the chosen preference even when the browser
+   waits for a tap before playing. Keep its text visible on small screens. */
+#sound{width:auto;min-width:39px;padding-inline:11px;gap:7px;white-space:nowrap}
+#sound .soundLabel{font:500 12px/1.2 Type,Tahoma,sans-serif}
+#sound[data-enabled="true"] .bars:after{display:none}
+#sound[data-enabled="false"] .bars:after{display:block}
+#sound .bars{flex:none}
+@media(max-width:550px){#sound{padding-inline:9px}#sound .soundLabel{font-size:11px}}

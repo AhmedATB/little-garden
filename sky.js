@@ -9,7 +9,13 @@ function makeName(){
  for(let y=0;y<385;y+=4)for(let x=0;x<660;x+=4)if(data[(y*660+x)*4+3]>90)letters.push([x-330,y-182,rand()*tau,rand()])
 }
 function resizeSky(){
- W=innerWidth;H=innerHeight;ratio=Math.min(devicePixelRatio||1,2);air.width=W*ratio;air.height=H*ratio;pen.setTransform(ratio,0,0,ratio,0,0)
+ // Match the actual clipped stage (including changes to mobile browser chrome)
+ // rather than a stale browser/layout viewport that can grow during animations.
+ const box=air.getBoundingClientRect(),w=Math.max(1,Math.round(box.width)),h=Math.max(1,Math.round(box.height)),r=Math.min(devicePixelRatio||1,2);
+ if(w===W&&h===H&&r===ratio)return;
+ const oldW=W||w,oldH=H||h;
+ W=w;H=h;ratio=r;air.width=Math.round(W*ratio);air.height=Math.round(H*ratio);pen.setTransform(ratio,0,0,ratio,0,0)
+ if(oldW!==W||oldH!==H){for(const p of sparks){p.x*=W/oldW;p.y*=H/oldH}shoots=shoots.map(([x,y,start])=>[x*W/oldW,y*H/oldH,start])}
  stars=Array.from({length:Math.min(190,W/5)},()=>[rand()*W,rand()*.64*H,rand()*1.3+.25,rand()*tau])
  dust=Array.from({length:Math.min(68,W/10)},()=>[rand()*W,rand()*H,rand()*2+.55,rand()*6])
 }
@@ -67,5 +73,12 @@ function updateSky(ms){
  return true})
  pen.globalAlpha=1;pen.globalCompositeOperation='source-over'
 }
-resizeSky();window.addEventListener('resize',resizeSky);requestAnimationFrame(updateSky);
+resizeSky();
+let skyResizeFrame=0;
+function scheduleSkyResize(){if(skyResizeFrame)return;skyResizeFrame=requestAnimationFrame(()=>{skyResizeFrame=0;resizeSky()})}
+window.addEventListener('resize',scheduleSkyResize);
+window.visualViewport?.addEventListener('resize',scheduleSkyResize);
+window.addEventListener('orientationchange',scheduleSkyResize);
+if(typeof ResizeObserver==='function')new ResizeObserver(scheduleSkyResize).observe(air);
+requestAnimationFrame(updateSky);
 let trailTime=0;document.addEventListener('pointermove',e=>{if(performance.now()-trailTime<37||['note','letter'].includes(document.body.dataset.screen))return;trailTime=performance.now();sprinkle(e.clientX,e.clientY,2,26)})
